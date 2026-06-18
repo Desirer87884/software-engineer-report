@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问题回复 - 心理健康管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#0FC6C2',
+                        neutral: {
+                            100: '#F2F3F5',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .card-transition {
+                transition: all 0.3s ease;
+            }
+
+            .fade-in {
+                animation: fadeIn 0.3s ease-in-out;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .tag-transition {
+                transition: all 0.2s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral-100 font-inter text-neutral-700 min-h-screen flex flex-col">
+<!-- 顶部导航栏 -->
+<header class="bg-white shadow-sm z-10 py-3 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-4 py-0 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <button id="sidebar-toggle"
+                    class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+                <i class="fa fa-bars text-gray-600"></i>
+            </button>
+            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                <i class="fa fa-heartbeat text-primary"></i>
+            </div>
+            <h1 class="text-xl font-bold text-dark hidden sm:block">心理健康管理系统</h1>
+        </div>
+
+        <div class="user-info flex items-center space-x-4">
+            <div class="relative group">
+                <button id="user-menu-button" class="flex items-center space-x-2 focus:outline-none">
+                    <!-- 顶部导航栏头像 -->
+                    <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+                        <img
+                                id="header-user-avatar"
+                                src="https://picsum.photos/80/80?random=1"
+                                alt="用户头像"
+                                class="w-full h-full object-cover"
+                                onerror="this.src='https://picsum.photos/80/80?random=1'"
+                        >
+                    </div>
+                    <span id="current-user" class="font-medium text-dark hidden sm:inline">加载中...</span>
+                    <i class="fa fa-chevron-down text-gray-400 text-xs hidden sm:inline"></i>
+                </button>
+
+                <!-- 用户下拉菜单 -->
+                <div id="user-dropdown"
+                     class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10 hidden fade-in">
+                    <a href="personalinformation.html" data-page="personalinformation"
+                       class="menu-link block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        <i class="fa fa-user-circle mr-2"></i>个人资料
+                    </a>
+                    <a href="personalsetting.html" data-page="personalsetting"
+                       class="menu-link block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        <i class="fa fa-cog mr-2"></i>设置
+                    </a>
+                    <div class="border-t border-gray-100 my-1"></div>
+                    <a href="javascript:void(0)" id="logout-link"
+                       class="block px-4 py-2 text-sm text-danger hover:bg-gray-100">
+                        <i class="fa fa-sign-out mr-2"></i>退出登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 移动端用户信息（新增） -->
+<div class="bg-white p-4 border-b border-neutral-200 hidden md:hidden">
+    <div class="flex items-center space-x-3">
+        <img id="mobile-user-avatar" src="https://picsum.photos/80/80?random=1" alt="用户头像"
+             class="w-12 h-12 rounded-full border-2 border-primary/20">
+        <div>
+            <h3 id="mobile-user-name" class="font-medium text-neutral-700">加载中...</h3>
+            <button id="mobile-user-menu-button" class="text-sm text-primary hover:text-primary/80">
+                <i class="fa fa-chevron-down mr-1"></i> 账户菜单
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 移动端用户下拉菜单（新增） -->
+<div id="mobile-user-dropdown" class="bg-white border-b border-neutral-200 hidden md:hidden">
+    <a href="personalinformation.html" data-page="personalinformation"
+       class="block px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-100">
+        <i class="fa fa-user-circle mr-2"></i>个人资料
+    </a>
+    <a href="javascript:void(0)" data-page="personalsetting"
+       class="block px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-100">
+        <i class="fa fa-cog mr-2"></i>设置
+    </a>
+    <div class="border-t border-neutral-200 my-1"></div>
+    <a href="javascript:void(0)" id="mobile-logout-link"
+       class="block px-4 py-3 text-sm text-danger hover:bg-neutral-100">
+        <i class="fa fa-sign-out mr-2"></i>退出登录
+    </a>
+</div>
+
+<!-- 问题详情头部 -->
+<main class="flex-grow container mx-auto px-4 py-6">
+    <div class="bg-white rounded-xl shadow-card mb-6 p-6">
+        <!-- 问题标题栏（动态内容） -->
+        <div class="flex flex-col md:flex-row md:items-start justify-between mb-6">
+            <div>
+                <h2 class="text-2xl font-bold text-neutral-700 mb-2" id="question-title">
+                    工作压力大导致失眠如何缓解？</h2>
+                <div class="flex items-center space-x-2 text-sm text-neutral-500">
+                    <img src="https://picsum.photos/40/40?random=question" alt="用户头像" class="w-8 h-8 rounded-full"
+                         id="question-user-avatar">
+                    <span id="question-user-name">提问者：陈思远</span>
+                    <span class="ml-4" id="question-time">提问时间：2小时前</span>
+                </div>
+            </div>
+            <!-- 返回问题列表按钮 -->
+            <a href="questions.html"
+               class="mt-4 md:mt-0 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 px-4 py-2 rounded-full flex items-center transition-all w-fit">
+                <i class="fa-solid fa-angle-left mr-2"></i> 返回问题列表
+            </a>
+        </div>
+
+        <!-- 问题描述（动态内容） -->
+        <div class="border-t border-neutral-200 pt-6">
+            <p class="text-lg text-neutral-600 mb-4" id="question-content">
+                最近工作压力很大，每晚都难以入睡，尝试了很多方法都没有明显效果，有什么专业有效的缓解方法吗？
+            </p>
+            <!-- 标签栏（动态内容） -->
+            <div class="flex flex-wrap gap-2 mt-4" id="question-tags">
+                <span class="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full tag-transition hover:bg-primary/20">
+                    专业压力
+                </span>
+                <span class="px-3 py-1 bg-neutral-100 text-neutral-500 text-xs rounded-full tag-transition hover:bg-neutral-200">
+                    睡眠问题
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 回复内容区域 -->
+    <div class="bg-white rounded-xl shadow-card p-6">
+        <h3 class="text-lg font-semibold text-neutral-700 mb-4">已有回复（<span id="reply-count">16</span>条）</h3>
+
+        <!-- 回复列表容器（动态生成） -->
+        <div id="replies-container" class="space-y-6">
+            <!-- 回复将通过JavaScript动态生成 -->
+        </div>
+
+        <!-- 加载更多按钮 -->
+        <div class="text-center mt-6">
+            <button id="load-more" class="text-primary hover:underline flex items-center mx-auto">
+                <span>查看更多回复</span>
+                <i class="fa-solid fa-angle-down ml-1"></i>
+            </button>
+        </div>
+    </div>
+</main>
+
+<!-- 页脚 -->
+<footer class="bg-white border-t border-neutral-200 py-6 mt-8">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-heartbeat text-primary text-xl"></i>
+                    <span class="font-bold text-neutral-700">心理健康管理系统</span>
+                </div>
+                <p class="text-sm text-neutral-500 mt-1">专业的心理健康咨询与管理平台</p>
+            </div>
+            <div class="flex space-x-6">
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-brands fa-weibo text-xl"></i>
+                </a>
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-brands fa-wechat text-xl"></i>
+                </a>
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-brands fa-qq text-xl"></i>
+                </a>
+            </div>
+        </div>
+        <div class="mt-6 pt-6 border-t border-neutral-200 text-center text-sm text-neutral-500">
+            <p>© 2025 心理健康管理系统 版权所有 | 隐私政策 | 服务条款</p>
+        </div>
+    </div>
+</footer>
+
+<!-- 返回顶部按钮 -->
+<button id="backToTop"
+        class="fixed bottom-6 right-6 bg-primary/80 hover:bg-primary text-white rounded-full p-3 shadow-lg transition-all transform translate-y-20 opacity-0">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+    // 从本地存储获取JWT令牌
+    function getToken() {
+        return localStorage.getItem('token');
+    }
+
+    // 导航栏滚动动画
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 10) {
+            navbar.classList.add('shadow-md', 'py-2');
+            navbar.classList.remove('py-3');
+        } else {
+            navbar.classList.remove('shadow-md', 'py-2');
+            navbar.classList.add('py-3');
+        }
+    });
+
+    // 初始化导航栏状态
+    if (window.scrollY > 10) {
+        navbar.classList.add('shadow-md', 'py-2');
+        navbar.classList.remove('py-3');
+    }
+
+    // 返回顶部按钮逻辑
+    const backToTopButton = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            backToTopButton.classList.remove('translate-y-20', 'opacity-0');
+            backToTopButton.classList.add('translate-y-0', 'opacity-100');
+        } else {
+            backToTopButton.classList.add('translate-y-20', 'opacity-0');
+            backToTopButton.classList.remove('translate-y-0', 'opacity-100');
+        }
+    });
+
+    backToTopButton.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    // 用户下拉菜单交互
+    const userMenuButton = document.getElementById('user-menu-button');
+    const userDropdown = document.getElementById('user-dropdown');
+
+    userMenuButton.addEventListener('click', () => {
+        userDropdown.classList.toggle('hidden');
+    });
+
+    // 移动端用户菜单交互
+    const mobileUserMenuButton = document.getElementById('mobile-user-menu-button');
+    const mobileUserDropdown = document.getElementById('mobile-user-dropdown');
+
+    mobileUserMenuButton.addEventListener('click', () => {
+        mobileUserDropdown.classList.toggle('hidden');
+    });
+
+    // 点击其他区域关闭下拉菜单
+    document.addEventListener('click', (e) => {
+        if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+        }
+
+        if (!mobileUserMenuButton.contains(e.target) && !mobileUserDropdown.contains(e.target)) {
+            mobileUserDropdown.classList.add('hidden');
+        }
+    });
+
+    // 退出登录
+    document.getElementById('logout-link').addEventListener('click', () => {
+        if (confirm('确定要退出登录吗？')) {
+            // 清除本地存储中的令牌
+            localStorage.removeItem('token');
+            // 跳转到登录页面
+            window.location.href = 'login.html';
+        }
+    });
+
+    // 移动端退出登录
+    document.getElementById('mobile-logout-link').addEventListener('click', () => {
+        if (confirm('确定要退出登录吗？')) {
+            // 清除本地存储中的令牌
+            localStorage.removeItem('token');
+            // 跳转到登录页面
+            window.location.href = 'login.html';
+        }
+    });
+
+    // 同步用户信息
+    function updateUserInfo(userData) {
+        const headerAvatar = document.getElementById('header-user-avatar');
+        const headerName = document.getElementById('current-user');
+        const mobileAvatar = document.getElementById('mobile-user-avatar');
+        const mobileName = document.getElementById('mobile-user-name');
+
+        // 使用从API获取的用户名
+        if (userData.username) {
+            headerName.textContent = userData.username;
+            mobileName.textContent = userData.username;
+        }
+
+        // 使用用户ID生成可预测的头像
+        if (userData.userId) {
+            const avatarId = userData.userId % 100; // 确保ID在0-99之间
+            const avatarUrl = `https://picsum.photos/80/80?random=${avatarId}`;
+            headerAvatar.src = avatarUrl;
+            mobileAvatar.src = avatarUrl;
+        }
+    }
+
+    // 获取用户信息
+    async function fetchUserInfo() {
+        const token = getToken();
+        if (!token) {
+            alert('请先登录');
+            window.location.href = 'login.html';
+            return null;
+        }
+
+        try {
+            const response = await fetch('/api/user-info', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    alert('登录状态已过期，请重新登录');
+                    localStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                }
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data.success && data.user) {
+                return data.user;
+            } else {
+                throw new Error(data.message || '获取用户信息失败');
+            }
+        } catch (error) {
+            console.error('获取用户信息错误:', error);
+            alert('获取用户信息失败，请稍后再试');
+            return null;
+        }
+    }
+
+    // 格式化时间
+    function formatReplyTime(timeStr) {
+        if (!timeStr) return '未知时间';
+        try {
+            const date = new Date(timeStr);
+            if (isNaN(date.getTime())) return timeStr;
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+            });
+        } catch (e) {
+            return timeStr;
+        }
+    }
+
+    // 从API加载问题详情和回复
+    async function loadQuestionDetail(questionId) {
+        try {
+            // 获取问题列表，找到对应的问题
+            const response = await fetch(`/api/questions?type=&page=1&sortBy=newest`, {
+                headers: { 'Authorization': `Bearer ${getToken()}` }
+            });
+            if (!response.ok) throw new Error('获取问题详情失败');
+            const result = await response.json();
+            
+            const questions = result.data || result.questions || [];
+            const question = questions.find(q => q.question_id == questionId || q.id == questionId);
+            
+            if (question) {
+                document.getElementById('question-title').textContent = question.title || question.simple_description || '无标题';
+                document.getElementById('question-time').textContent = `提问时间：${formatReplyTime(question.time || question.question_time)}`;
+                document.getElementById('question-user-name').textContent = `提问者：${question.userName || question.user_name || '匿名用户'}`;
+                document.getElementById('question-content').textContent = question.content || question.succinct_elucidation || '无内容';
+                
+                // 渲染标签
+                const tagsContainer = document.getElementById('question-tags');
+                tagsContainer.innerHTML = '';
+                const type = question.type || question.question_type || '其他';
+                const tagElement = document.createElement('span');
+                tagElement.className = 'px-3 py-1 bg-primary/10 text-primary text-xs rounded-full tag-transition hover:bg-primary/20';
+                tagElement.textContent = type;
+                tagsContainer.appendChild(tagElement);
+            }
+            
+            // 从API获取回复列表
+            await loadReviews(questionId);
+            
+        } catch (error) {
+            console.error('加载问题详情失败:', error);
+        }
+    }
+
+    // 从API加载回复列表
+    async function loadReviews(questionId) {
+        const repliesContainer = document.getElementById('replies-container');
+        const replyCountEl = document.getElementById('reply-count');
+        
+        try {
+            repliesContainer.innerHTML = '<div class="p-5 text-center text-gray-500"><i class="fa fa-spinner fa-spin text-xl mb-2"></i><p>正在加载回复...</p></div>';
+            
+            const response = await fetch(`/api/questions/${questionId}/reviews`, {
+                headers: { 'Authorization': `Bearer ${getToken()}` }
+            });
+            
+            if (!response.ok) throw new Error('获取回复列表失败');
+            const result = await response.json();
+            
+            const reviews = result.reviews || [];
+            
+            if (reviews.length === 0) {
+                repliesContainer.innerHTML = '<div class="p-5 text-center text-gray-500"><i class="fa fa-comment-dots text-2xl mb-2"></i><p>暂无回复，等待医生回复...</p></div>';
+                replyCountEl.textContent = '0';
+                return;
+            }
+            
+            replyCountEl.textContent = reviews.length;
+            
+            repliesContainer.innerHTML = '';
+            reviews.forEach((reply, index) => {
+                const replyElement = document.createElement('div');
+                replyElement.className = 'card-transition hover:shadow-card-hover bg-white p-5 rounded-xl';
+                replyElement.style.animationDelay = `${index * 0.1}s`;
+                
+                const doctorName = reply.doctor_name || '医生';
+                const replyTime = formatReplyTime(reply.review_time);
+                
+                replyElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg flex-shrink-0">
+                            ${doctorName.charAt(0)}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="text-sm font-medium text-neutral-700">
+                                        <i class="fa fa-user-md text-primary mr-1"></i>${doctorName}
+                                        <span class="ml-2 px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full">医生</span>
+                                    </h4>
+                                    <span class="text-xs text-neutral-500">回复时间：${replyTime}</span>
+                                </div>
+                            </div>
+                            <p class="text-neutral-600 mb-2">${(reply.review || '').replace(/\n/g, '<br>')}</p>
+                        </div>
+                    </div>
+                `;
+                repliesContainer.appendChild(replyElement);
+            });
+            
+            // 隐藏"加载更多"按钮（已加载全部）
+            document.getElementById('load-more').style.display = 'none';
+            
+        } catch (error) {
+            console.error('加载回复列表失败:', error);
+            repliesContainer.innerHTML = '<div class="p-5 text-center text-danger"><p>加载回复失败: ' + error.message + '</p></div>';
+        }
+    }
+
+    // 获取URL参数并渲染页面
+    document.addEventListener('DOMContentLoaded', async () => {
+        // 获取并更新用户信息
+        const userData = await fetchUserInfo();
+        if (userData) {
+            updateUserInfo(userData);
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const questionId = urlParams.get('questionId');
+        
+        if (questionId) {
+            // 从API加载问题详情和回复
+            await loadQuestionDetail(questionId);
+        } else {
+            // 兼容旧的URL参数方式
+            const title = decodeURIComponent(urlParams.get('title') || '');
+            const time = urlParams.get('time') || '';
+            const replyCount = urlParams.get('replyCount') || '16';
+            const avatar = urlParams.get('avatar') || 'https://picsum.photos/40/40?random=question';
+            const userName = urlParams.get('userName') || '陈思远';
+            const content = decodeURIComponent(urlParams.get('content') || '');
+            const tags = urlParams.get('tags') || '专业压力,睡眠问题';
+
+            if (title) document.getElementById('question-title').textContent = title;
+            if (time) document.getElementById('question-time').textContent = `提问时间：${time}`;
+            if (replyCount) document.getElementById('reply-count').textContent = replyCount;
+            if (avatar) document.getElementById('question-user-avatar').src = avatar;
+            if (userName) document.getElementById('question-user-name').textContent = `提问者：${userName}`;
+            if (content) document.getElementById('question-content').textContent = content;
+
+            if (tags) {
+                const tagsContainer = document.getElementById('question-tags');
+                tagsContainer.innerHTML = '';
+                tags.split(',').forEach((tag, index) => {
+                    const tagElement = document.createElement('span');
+                    tagElement.className = `px-3 py-1 ${index === 0 ? 'bg-primary/10 text-primary' : 'bg-neutral-100 text-neutral-500'} text-xs rounded-full tag-transition hover:${index === 0 ? 'bg-primary/20' : 'bg-neutral-200'}`;
+                    tagElement.textContent = tag.trim();
+                    tagsContainer.appendChild(tagElement);
+                });
+            }
+            
+            // 尝试从API加载回复
+            if (questionId) {
+                await loadReviews(questionId);
+            }
+        }
+
+        // 加载更多按钮事件（已从API加载全部，隐藏此按钮）
+        const loadMoreBtn = document.getElementById('load-more');
+        if (loadMoreBtn) {
+            loadMoreBtn.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

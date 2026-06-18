@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>名医咨询</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#0FC6C2',
+                        neutral: {
+                            100: '#F2F3F5',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+            .card-hover-effect {
+                transition: all 0.3s ease;
+            }
+            .card-hover-effect:hover {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral-100 font-inter text-neutral-700 min-h-screen flex flex-col">
+<!-- 顶部导航栏 -->
+<header class="bg-white shadow-sm sticky top-0 z-50 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-heartbeat text-primary text-2xl"></i>
+            <h1 class="text-xl font-bold text-neutral-700">心理健康管理系统</h1>
+        </div>
+        <div class="hidden md:flex items-center space-x-6">
+            <nav class="flex space-x-6">
+                <a href="main.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-home mr-1"></i> 首页
+                </a>
+                <a href="questions.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-book mr-1"></i> 问题百科
+                </a>
+                <a href="consult.html" class="text-primary font-medium">
+                    <i class="fa-solid fa-user-md mr-1"></i> 名医咨询
+                </a>
+                <a href="appointment.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-calendar-alt mr-1"></i> 预约管理
+                </a>
+                <a href="mood-diary.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-smile mr-1"></i> 情绪日记
+                </a>
+                <a href="personconsultrecord.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-history mr-1"></i> 咨询记录
+                </a>
+            </nav>
+            <div class="flex items-center space-x-3">
+                <button class="bg-neutral-100 hover:bg-neutral-200 p-2 rounded-full text-neutral-600 transition-colors">
+                    <i class="fa-solid fa-bell"></i>
+                </button>
+                <div class="flex items-center space-x-2 relative" id="user-dropdown-trigger">
+                    <img id="user-avatar" src="https://picsum.photos/32/32" alt="用户头像"
+                         class="w-8 h-8 rounded-full ring-2 ring-transparent hover:ring-primary/30 transition-all duration-200 cursor-pointer">
+                    <span id="user-name"
+                          class="text-sm font-medium text-neutral-700 hover:text-primary transition-colors duration-200 cursor-pointer">加载中...</span>
+                    <i class="fa-solid fa-caret-down text-xs text-neutral-400 hover:text-primary transition-colors duration-200 cursor-pointer"></i>
+
+                    <!-- 用户下拉菜单 -->
+                    <div id="user-dropdown"
+                         class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 opacity-0 invisible transition-all duration-200 transform origin-top-right scale-95">
+                        <!-- 菜单箭头指示器 -->
+                        <div class="absolute -top-1.5 right-5 w-3 h-3 bg-white rotate-45 border-l border-t border-neutral-100"></div>
+
+                        <a href="personalinformation.html" data-page="personalinformation"
+                           class="flex items-center px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 group transition-colors duration-150">
+                            <i class="fa fa-user-circle mr-2 text-neutral-400 group-hover:text-primary transition-colors duration-150"></i>
+                            <span>个人资料</span>
+                        </a>
+                        <a href="personalsetting.html" data-page="personalsetting"
+                           class="flex items-center px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 group transition-colors duration-150">
+                            <i class="fa fa-cog mr-2 text-neutral-400 group-hover:text-primary transition-colors duration-150"></i>
+                            <span>设置</span>
+                        </a>
+                        <div class="border-t border-neutral-100 my-1"></div>
+                        <a href="javascript:void(0)" id="logout-link"
+                           class="flex items-center px-4 py-2 text-sm text-danger hover:bg-red-50 group transition-colors duration-150">
+                            <i class="fa fa-sign-out mr-2 text-danger/80 group-hover:text-danger transition-colors duration-150"></i>
+                            <span>退出登录</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="md:hidden text-neutral-700 text-xl">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</header>
+
+<main class="flex-grow container mx-auto px-4 py-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-neutral-700">名医咨询</h1>
+        <div class="flex items-center space-x-3">
+            <div class="relative">
+                <input type="text" id="search-input" placeholder="搜索咨询师（姓名/科室/专长）..."
+                       class="pl-9 pr-4 py-2 rounded-lg border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm w-64">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 text-sm"></i>
+            </div>
+            <select id="department-filter" class="border border-neutral-200 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                <option value="">全部科室</option>
+            </select>
+            <select id="sort-filter" class="border border-neutral-200 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                <option value="">综合排序</option>
+                <option value="score">好评优先</option>
+                <option value="price_asc">价格从低到高</option>
+                <option value="price_desc">价格从高到低</option>
+                <option value="experience">从业年限</option>
+            </select>
+            <button id="search-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                <i class="fa-solid fa-search mr-1"></i>搜索
+            </button>
+        </div>
+    </div>
+
+    <!-- 最近咨询 -->
+    <div id="recent-consultations-section" class="bg-white rounded-xl shadow-card p-6 mb-6" style="display:none;">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-dark">
+                <i class="fa-solid fa-clock-rotate-left text-primary mr-2"></i>最近咨询
+            </h3>
+            <span class="text-xs text-neutral-400">最近咨询过的医生</span>
+        </div>
+        <div id="recent-consultations-container" class="space-y-3">
+        </div>
+    </div>
+
+    <!-- 推荐咨询师 -->
+    <div class="bg-white rounded-xl shadow-card p-6">
+        <h3 class="text-lg font-semibold text-dark mb-4">推荐咨询师</h3>
+        <div class="space-y-4">
+        </div>
+    </div>
+
+    <!-- 热门咨询科室 -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">热门咨询科室</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <a href="#" class="bg-white rounded-xl p-4 text-center shadow-card hover:shadow-card-hover transition-all flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-brain text-primary text-xl"></i>
+                </div>
+                <span class="font-medium">临床心理学</span>
+                <span class="text-xs text-neutral-500 mt-1">28位咨询师</span>
+            </a>
+            <a href="#" class="bg-white rounded-xl p-4 text-center shadow-card hover:shadow-card-hover transition-all flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-comments text-primary text-xl"></i>
+                </div>
+                <span class="font-medium">心理咨询</span>
+                <span class="text-xs text-neutral-500 mt-1">35位咨询师</span>
+            </a>
+            <a href="#" class="bg-white rounded-xl p-4 text-center shadow-card hover:shadow-card-hover transition-all flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-stethoscope text-primary text-xl"></i>
+                </div>
+                <span class="font-medium">精神科</span>
+                <span class="text-xs text-neutral-500 mt-1">19位咨询师</span>
+            </a>
+            <a href="#" class="bg-white rounded-xl p-4 text-center shadow-card hover:shadow-card-hover transition-all flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-child text-primary text-xl"></i>
+                </div>
+                <span class="font-medium">儿童心理</span>
+                <span class="text-xs text-neutral-500 mt-1">12位咨询师</span>
+            </a>
+            <a href="#" class="bg-white rounded-xl p-4 text-center shadow-card hover:shadow-card-hover transition-all flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-heart text-primary text-xl"></i>
+                </div>
+                <span class="font-medium">婚姻家庭</span>
+                <span class="text-xs text-neutral-500 mt-1">23位咨询师</span>
+            </a>
+            <a href="#" class="bg-white rounded-xl p-4 text-center shadow-card hover:shadow-card-hover transition-all flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-graduation-cap text-primary text-xl"></i>
+                </div>
+                <span class="font-medium">青少年心理</span>
+                <span class="text-xs text-neutral-500 mt-1">17位咨询师</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 全部咨询师 -->
+    <div>
+        <h2 class="text-xl font-semibold mb-4">全部咨询师</h2>
+        <div class="bg-white rounded-xl shadow-card p-6">
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                    <tr class="border-b border-neutral-200">
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">咨询师</th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">科室</th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">擅长领域</th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">从业年限</th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">评分</th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">价格</th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-neutral-500">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- 页脚 -->
+<footer class="bg-white border-t border-neutral-200 py-6 mt-8">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-heartbeat text-primary text-xl"></i>
+                    <span class="font-bold text-neutral-700">心理健康管理系统</span>
+                </div>
+                <p class="text-sm text-neutral-500 mt-1">专业的心理健康咨询与管理平台</p>
+            </div>
+            <div class="flex space-x-6">
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors"><i class="fa-brands fa-weibo text-xl"></i></a>
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors"><i class="fa-brands fa-wechat text-xl"></i></a>
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+            </div>
+        </div>
+        <div class="mt-6 pt-6 border-t border-neutral-200 text-center text-sm text-neutral-500">
+            <p>&copy; 2025 心理健康管理系统 版权所有</p>
+        </div>
+    </div>
+</footer>
+
+<!-- 返回顶部按钮 -->
+<button id="backToTop"
+        class="fixed bottom-6 right-6 bg-primary/80 hover:bg-primary text-white rounded-full p-3 shadow-lg transition-all transform translate-y-20 opacity-0">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+    // ------- 滚动导航栏阴影 -------
+    window.addEventListener('scroll', function () {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) {
+            navbar.classList.add('shadow-md');
+            navbar.classList.remove('shadow-sm');
+        } else {
+            navbar.classList.remove('shadow-md');
+            navbar.classList.add('shadow-sm');
+        }
+    });
+
+    // ------- 返回顶部按钮 -------
+    const backToTopButton = document.getElementById('backToTop');
+    window.addEventListener('scroll', function () {
+        if (window.scrollY > 300) {
+            backToTopButton.classList.remove('translate-y-20', 'opacity-0');
+            backToTopButton.classList.add('translate-y-0', 'opacity-100');
+        } else {
+            backToTopButton.classList.remove('translate-y-0', 'opacity-100');
+            backToTopButton.classList.add('translate-y-20', 'opacity-0');
+        }
+    });
+    backToTopButton.addEventListener('click', function () {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+    // ------- 跳转咨询会话页 -------
+    function redirectToConsult(doctorId) {
+        window.location.href = `consult2.html?doctorId=${encodeURIComponent(doctorId)}`;
+    }
+
+    // ===== 下拉菜单交互 =====
+    function initDropdown() {
+        const trigger = document.getElementById('user-dropdown-trigger');
+        const dropdown = document.getElementById('user-dropdown');
+        if (trigger && dropdown) {
+            const showDropdown = () => {
+                dropdown.classList.remove('opacity-0', 'invisible', 'scale-95');
+                dropdown.classList.add('opacity-100', 'visible', 'scale-100');
+            };
+            const hideDropdown = () => {
+                dropdown.classList.remove('opacity-100', 'visible', 'scale-100');
+                dropdown.classList.add('opacity-0', 'invisible', 'scale-95');
+            };
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.contains('visible') ? hideDropdown() : showDropdown();
+            });
+            document.addEventListener('click', (e) => {
+                if (!trigger.contains(e.target) && !dropdown.contains(e.target)) {
+                    hideDropdown();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && dropdown.classList.contains('visible')) {
+                    hideDropdown();
+                }
+            });
+        }
+        const logoutLink = document.getElementById('logout-link');
+        if (logoutLink) {
+            logoutLink.addEventListener('click', () => {
+                if (confirm('确定要退出登录吗？')) {
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('user');
+                    window.location.href = 'login.html';
+                }
+            });
+        }
+    }
+
+    // ===== 用户信息初始化 =====
+    function initUserInfo() {
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                const userNameEl = document.getElementById('user-name');
+                if (userNameEl) userNameEl.textContent = user.username || '未登录';
+            } catch (e) {
+                console.error('解析用户信息失败:', e);
+            }
+        }
+    }
+
+    // ===== 渲染咨询师列表 =====
+    async function fetchAndRenderDoctors() {
+        try {
+            const response = await fetch('/api/doctors');
+            const result = await response.json();
+            if (result.success && result.data && result.data.length > 0) {
+                renderRecommendedDoctors(result.data);
+                renderAllDoctorsTable(result.data);
+            } else {
+                showEmptyState();
+                showEmptyDoctorsTable();
+            }
+        } catch (error) {
+            console.error('获取咨询师列表失败:', error);
+            showErrorState();
+            showEmptyDoctorsTable();
+        }
+    }
+
+    function renderRecommendedDoctors(doctors) {
+        const container = document.querySelector('.space-y-4');
+        if (!container) return;
+        container.innerHTML = '';
+        doctors.slice(0, 3).forEach(d => container.appendChild(createDoctorCard(d)));
+    }
+
+    function renderAllDoctorsTable(doctors) {
+        const tbody = document.querySelector('tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        doctors.forEach(d => tbody.appendChild(createDoctorTableRow(d)));
+    }
+
+    function createDoctorCard(doctor) {
+        const card = document.createElement('div');
+        card.className = 'flex items-center p-3 hover:bg-gray-20 rounded-lg transition-all duration-300';
+        const avatarUrl = doctor.avatar || `https://picsum.photos/200/200?random=${doctor.id}`;
+        const specialties = doctor.specialty ? doctor.specialty.split(',').map(s => s.trim()) : [];
+        const specialtyTags = specialties.length > 0
+            ? specialties.map(s => `<span class="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">${s}</span>`).join('')
+            : '<span class="text-neutral-400 text-xs">未填写</span>';
+        card.innerHTML = `
+        <div class="w-12 h-12 rounded-full overflow-hidden mr-3 flex-shrink-0 border-2 border-primary/10">
+            <img src="${avatarUrl}" alt="${doctor.name}" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-1">
+            <div class="flex items-center justify-between">
+                <h4 class="font-medium text-dark">${doctor.name}</h4>
+                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">${doctor.department}</span>
+            </div>
+            <p class="text-gray-500 text-xs mt-1">${doctor.title}</p>
+            <div class="flex items-center mt-2">
+                <div class="flex text-yellow-400 text-xs">${renderStarRating(doctor.score)}</div>
+                <span class="text-gray-500 text-xs ml-2">${doctor.score} (${doctor.appointmentCount || 0}条评价)</span>
+            </div>
+            <div class="flex items-center mt-2 text-xs text-gray-500">
+                <span class="flex items-center"><i class="fa fa-check-circle text-success mr-1"></i> 专业认证</span>
+                <span class="mx-2">&bull;</span>
+                <span class="flex items-center"><i class="fa fa-clock-o mr-1"></i> 可预约</span>
+            </div>
+            <div class="mt-2">
+                <h4 class="text-xs font-medium text-neutral-600">擅长领域：</h4>
+                <div class="flex flex-wrap gap-1 mt-1">${specialtyTags}</div>
+            </div>
+        </div>
+        <button class="px-3 py-1 text-xs bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors appointment-btn">
+            <i class="fa-solid fa-comments mr-2"></i> 立即咨询
+        </button>`;
+        card.querySelector('.appointment-btn').addEventListener('click', () => redirectToConsult(doctor.id));
+        return card;
+    }
+
+    function createDoctorTableRow(doctor) {
+        const row = document.createElement('tr');
+        row.className = 'border-b border-neutral-200 hover:bg-neutral-50 transition-colors';
+        const avatarUrl = doctor.avatar || `https://picsum.photos/32/32?random=${doctor.id}`;
+        const specialties = doctor.specialty ? doctor.specialty.split(',').map(s => s.trim()) : [];
+        const specialtyTags = specialties.length > 0
+            ? specialties.map(s => `<span class="inline-block bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full mr-1 mb-1">${s}</span>`).join('')
+            : '<span class="text-neutral-400 text-xs">未填写</span>';
+        row.innerHTML = `
+        <td class="py-3 px-4">
+            <div class="flex items-center">
+                <img src="${avatarUrl}" alt="${doctor.name}" class="w-8 h-8 rounded-full mr-2">
+                <span class="text-sm font-medium">${doctor.name}</span>
+            </div>
+        </td>
+        <td class="py-3 px-4 text-sm text-neutral-600">${doctor.department}</td>
+        <td class="py-3 px-4 text-sm text-neutral-600"><div class="flex flex-wrap">${specialtyTags}</div></td>
+        <td class="py-3 px-4 text-sm text-neutral-600">${doctor.experience || '未填写'}</td>
+        <td class="py-3 px-4">
+            <div class="flex items-center text-yellow-400">
+                <i class="fa-solid fa-star text-xs"></i>
+                <span class="ml-1 text-neutral-700 text-sm">${doctor.score || '0.0'}</span>
+            </div>
+        </td>
+        <td class="py-3 px-4 text-sm font-medium">¥${doctor.price || '0'}/次</td>
+        <td class="py-3 px-4">
+            <button class="bg-primary hover:bg-primary/90 text-white px-3 py-1 rounded-lg text-sm transition-colors" onclick="redirectToConsult('${doctor.id}')">
+                <i class="fa-solid fa-comments mr-2"></i> 咨询
+            </button>
+        </td>`;
+        return row;
+    }
+
+    function renderStarRating(score) {
+        const s = Math.floor(score);
+        const h = score % 1 >= 0.5;
+        const e = 5 - s - (h ? 1 : 0);
+        let html = '';
+        for (let i = 0; i < s; i++) html += '<i class="fa fa-star"></i>';
+        if (h) html += '<i class="fa fa-star-half-o"></i>';
+        for (let i = 0; i < e; i++) html += '<i class="fa fa-star-o"></i>';
+        return html;
+    }
+
+    function showEmptyState() {
+        const c = document.querySelector('.space-y-4');
+        if (c) c.innerHTML = '<div class="py-8 text-center text-neutral-500"><i class="fa fa-inbox text-4xl mb-2"></i><p>暂无推荐咨询师</p></div>';
+    }
+
+    function showEmptyDoctorsTable() {
+        const t = document.querySelector('tbody');
+        if (t) t.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-neutral-500"><i class="fa fa-inbox text-4xl mb-2"></i><p>暂无咨询师数据</p></td></tr>';
+    }
+
+    function showErrorState() {
+        const c = document.querySelector('.space-y-4');
+        if (c) c.innerHTML = '<div class="py-8 text-center text-neutral-500"><i class="fa fa-exclamation-triangle text-4xl mb-2 text-yellow-500"></i><p>获取咨询师数据失败，请稍后再试</p></div>';
+    }
+
+    // ===== 获取最近咨询医生 =====
+    async function fetchRecentConsultations() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            const response = await fetch('/api/recent-consultations', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const result = await response.json();
+            if (result.success && result.data && result.data.length > 0) {
+                renderRecentConsultations(result.data);
+            }
+        } catch (error) {
+            console.error('获取最近咨询失败:', error);
+        }
+    }
+
+    function renderRecentConsultations(doctors) {
+        const section = document.getElementById('recent-consultations-section');
+        const container = document.getElementById('recent-consultations-container');
+        if (!section || !container) return;
+        section.style.display = 'block';
+        container.innerHTML = '';
+        doctors.forEach(d => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center p-3 hover:bg-neutral-50 rounded-lg transition-all duration-300 border border-neutral-100';
+            const avatarUrl = `https://picsum.photos/200/200?random=${d.id}`;
+            const lastTime = d.lastConsultTime ? formatRecentTime(d.lastConsultTime) : '';
+            item.innerHTML = `
+                <div class="w-10 h-10 rounded-full overflow-hidden mr-3 flex-shrink-0 border-2 border-primary/10">
+                    <img src="${avatarUrl}" alt="${d.name}" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-medium text-dark text-sm">${d.name}</h4>
+                        <span class="text-xs text-neutral-400">${lastTime}</span>
+                    </div>
+                    <p class="text-neutral-500 text-xs mt-0.5">${d.department || ''} ${d.specialty ? '· ' + d.specialty : ''}</p>
+                </div>
+                <button class="ml-3 px-3 py-1 text-xs bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex-shrink-0 recent-consult-btn">
+                    <i class="fa-solid fa-comments mr-1"></i> 继续咨询
+                </button>
+            `;
+            item.querySelector('.recent-consult-btn').addEventListener('click', () => redirectToConsult(d.id));
+            container.appendChild(item);
+        });
+    }
+
+    function formatRecentTime(timeStr) {
+        if (!timeStr) return '';
+        const date = new Date(timeStr);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) return '今天';
+        if (diffDays === 1) return '昨天';
+        if (diffDays < 7) return diffDays + '天前';
+        return date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' });
+    }
+
+    // ===== 搜索/筛选功能 =====
+    async function loadDepartments() {
+        try {
+            const response = await fetch('/api/departments');
+            const result = await response.json();
+            if (result.success && result.data) {
+                const select = document.getElementById('department-filter');
+                result.data.forEach(dept => {
+                    const option = document.createElement('option');
+                    option.value = dept;
+                    option.textContent = dept;
+                    select.appendChild(option);
+                });
+            }
+        } catch (e) {
+            console.error('加载科室列表失败:', e);
+        }
+    }
+
+    async function searchDoctors() {
+        const keyword = document.getElementById('search-input').value.trim();
+        const department = document.getElementById('department-filter').value;
+        const sortBy = document.getElementById('sort-filter').value;
+        
+        try {
+            const params = new URLSearchParams();
+            if (keyword) params.set('keyword', keyword);
+            if (department) params.set('department', department);
+            if (sortBy) params.set('sortBy', sortBy);
+            
+            const response = await fetch(`/api/doctors/search?${params.toString()}`);
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                renderRecommendedDoctors(result.data);
+                renderAllDoctorsTable(result.data);
+                if (result.data.length === 0) {
+                    showEmptyState();
+                    showEmptyDoctorsTable();
+                }
+            }
+        } catch (error) {
+            console.error('搜索医生失败:', error);
+            showErrorState();
+        }
+    }
+
+    // 绑定搜索事件
+    document.addEventListener('DOMContentLoaded', async () => {
+        initUserInfo();
+        initDropdown();
+        await fetchRecentConsultations();
+        await fetchAndRenderDoctors();
+        await loadDepartments();
+        
+        // 搜索按钮点击
+        document.getElementById('search-btn').addEventListener('click', searchDoctors);
+        
+        // 回车搜索
+        document.getElementById('search-input').addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') searchDoctors();
+        });
+        
+        // 筛选条件变化时自动搜索
+        document.getElementById('department-filter').addEventListener('change', searchDoctors);
+        document.getElementById('sort-filter').addEventListener('change', searchDoctors);
+    });
+</script>
+</body>
+</html>

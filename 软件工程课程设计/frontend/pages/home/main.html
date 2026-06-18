@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理健康管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#69B1FF',
+                        neutral: '#F2F3F5',
+                        dark: '#1D2129',
+                        light: '#FFFFFF',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .menu-active {
+                @apply bg-primary/10 border-l-4 border-primary text-primary;
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+
+            .slide-in {
+                animation: slideIn 0.3s ease-out;
+            }
+
+            .scale-hover {
+                @apply transition-transform duration-300 hover:scale-105;
+            }
+
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover;
+            }
+
+            .sidebar-expanded {
+                @apply w-64;
+            }
+
+            .sidebar-collapsed {
+                @apply w-16;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-inter bg-gray-50 text-dark min-h-screen">
+
+<!-- 主页面 -->
+<div id="main-page" class="min-h-screen">
+    <div class="flex flex-col h-screen">
+        <!-- 顶部导航栏 -->
+        <header class="bg-white shadow-sm z-10">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <button id="sidebar-toggle"
+                            class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+                        <i class="fa fa-bars text-gray-600"></i>
+                    </button>
+                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                        <i class="fa fa-heartbeat text-primary"></i>
+                    </div>
+                      <h1 class="text-xl font-bold text-dark hidden sm:block">心理健康管理系统</h1>
+                </div>
+
+                <div class="user-info flex items-center space-x-4">
+                    <!-- 通知按钮 -->
+                    <div class="relative" id="notification-container">
+                        <button id="notification-btn" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors relative">
+                            <i class="fa fa-bell text-gray-600 text-lg"></i>
+                            <span id="notification-badge" class="absolute -top-0.5 -right-0.5 bg-danger text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 hidden" style="font-size:10px;">0</span>
+                        </button>
+                        <!-- 通知下拉面板 -->
+                        <div id="notification-dropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg z-50 hidden fade-in overflow-hidden">
+                            <div class="p-3 border-b border-gray-100">
+                                <h3 class="font-medium text-dark text-sm">消息通知</h3>
+                            </div>
+                            <div id="notification-list" class="max-h-80 overflow-y-auto">
+                                <div class="p-4 text-center text-gray-400 text-sm">
+                                    <i class="fa fa-bell-slash text-xl mb-1"></i>
+                                    <p>暂无新通知</p>
+                                </div>
+                            </div>
+                            <div class="p-2 border-t border-gray-100 text-center">
+                                <button id="notification-refresh" class="text-xs text-primary hover:text-primary/80 transition-colors">
+                                    <i class="fa fa-refresh mr-1"></i>刷新
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative group">
+                        <button id="user-menu-button" class="flex items-center space-x-2 focus:outline-none">
+                            <!-- 顶部导航栏头像 -->
+                            <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+                                <img
+                                        id="user-avatar"
+                                        src="https://picsum.photos/80/80?random=${Math.random()}"
+                                        alt="用户头像"
+                                        class="w-full h-full object-cover"
+                                        onerror="this.src='https://picsum.photos/80/80?random=1'"
+                                >
+                            </div>
+                            <span id="current-user" class="font-medium text-dark hidden sm:inline"></span>
+                            <i class="fa fa-chevron-down text-gray-400 text-xs hidden sm:inline"></i>
+                        </button>
+
+                        <!-- 用户下拉菜单 -->
+                        <div id="user-dropdown"
+                             class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10 hidden fade-in">
+                            <a href="personalinformation.html" data-page="personalinformation"
+                               class="menu-link block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa fa-user-circle mr-2"></i>个人资料
+                            </a>
+                            <a href="javascript:void(0)" data-page="personalsetting"
+                               class="menu-link block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa fa-cog mr-2"></i>设置
+                            </a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="javascript:void(0)" id="logout-link"
+                               class="block px-4 py-2 text-sm text-danger hover:bg-gray-100">
+                                <i class="fa fa-sign-out mr-2"></i>退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- 侧边栏导航 -->
+            <aside id="sidebar" class="w-16 sm:w-64 bg-white shadow-sm flex flex-col transition-all duration-300 z-10">
+                <nav class="flex-1 overflow-y-auto py-4">
+                    <ul class="menu space-y-1">
+                        <li class="menu-item menu-active" data-page="main">
+                            <a href="#"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                  <span
+                          class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">1</span>
+                                <i class="fa fa-home text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">首页</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="questions">
+                            <a href="#"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">2</span>
+                                <i class="fa fa-book text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">问题百科</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="consult">
+                            <a href="#"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">3</span>
+                                <i class="fa fa-link text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">名医咨询</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="appointment">
+                            <a href="#"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">4</span>
+                                <i class="fa fa-user text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">预约管理</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="mood-diary">
+                            <a href="#"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">5</span>
+                                <i class="fa-solid fa-smile text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">情绪日记</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="personconsultrecord">
+                            <a href="#"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">6</span>
+                                <i class="fa fa-history text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">咨询记录</span>
+                            </a>
+                        </li>
+
+                        <!-- 退出菜单项（修改链接为javascript:void(0)并添加正确ID） -->
+                        <li class="menu-item" data-page="login">
+                            <a href="javascript:void(0)" id="sidebar-logout"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">7</span>
+                                <i class="fa fa-sign-out text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text text-gray-600">退出</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- 底部信息 -->
+                <div class="p-4 border-t border-gray-100 hidden sm:block">
+                    <div class="text-xs text-gray-500 text-center sidebar-text">
+                        <p>心理健康管理系统 v1.0</p>
+                        <p class="mt-1">© 2025 GZZ心理健康管理中心 版权所有</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 内容区 -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+                <!-- 首页内容 -->
+                <div id="default-content" class="content-page fade-in slide-in">
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+                        <h2 class="text-2xl font-bold text-dark mb-2">欢迎使用心理健康管理系统</h2>
+                        <p class="text-gray-600">您的心理健康，我们的专业守护</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <!-- 常见问题卡片（对应后端 questionCount 字段） -->
+                        <div class="bg-white rounded-xl shadow-card p-6 card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-dark">常见问题</h3>
+                                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <i class="fa fa-book text-primary text-xl"></i>
+                                </div>
+                            </div>
+                            <!-- 对应后端返回的 questionCount 字段 -->
+                            <p class="text-3xl font-bold text-dark" id="questions-count">0</p>
+                            <p class="text-gray-500 text-sm mt-1">涵盖10+类心理问题</p>
+                            <a href="questions.html"
+                               class="mt-4 inline-flex items-center text-blue-600 font-medium hover:underline">
+                                查看全部 <i class="fa fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+
+                        <!-- 专业咨询师卡片（对应后端 doctorCount 字段） -->
+                        <div class="bg-white rounded-xl shadow-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">专业咨询师</h3>
+                                <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center">
+                                    <i class="fa fa-user-md text-indigo-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <!-- 对应后端返回的 doctorCount 字段 -->
+                            <p class="text-3xl font-bold text-gray-900" id="consultants-count">0</p>
+                            <p class="text-sm text-gray-500 mt-1">
+                                平均从业经验<span class="font-medium">8年</span>以上
+                            </p>
+                            <a href="consult.html"
+                               class="mt-4 inline-flex items-center text-indigo-600 font-medium hover:underline">
+                                立即咨询 <i class="fa fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+
+                        <!-- 我的预约卡片（对应后端 appointmentCount 字段） -->
+                        <div class="bg-white rounded-xl shadow-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">我的预约</h3>
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
+                                    <i class="fas fa-calendar-check text-yellow-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <!-- 对应后端返回的 appointmentCount 字段 -->
+                            <p class="text-3xl font-bold text-gray-900" id="appointments-count">0</p>
+                            <p class="text-sm text-gray-500 mt-1">
+                                今日待办事项<span class="font-medium">待处理</span>
+                            </p>
+                            <a href="appointment.html"
+                               class="mt-4 inline-flex items-center text-yellow-600 font-medium hover:underline">
+                                查看日程 <i class="fa fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+
+                        <!-- 咨询记录卡片（对应后端 consultationCount 字段） -->
+                        <div class="bg-white rounded-xl shadow-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">咨询记录</h3>
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i class="fa fa-history text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <!-- 对应后端返回的 consultationCount 字段 -->
+                            <p class="text-3xl font-bold text-gray-900" id="records-count">0</p>
+                            <p class="text-sm text-gray-500 mt-1">
+                                历史咨询回顾<span class="font-medium">已保存</span>
+                            </p>
+                            <a href="personconsultrecord.html"
+                               class="mt-4 inline-flex items-center text-green-600 font-medium hover:underline">
+                                查看记录 <i class="fa fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+
+
+                    <!-- 热门问题与推荐咨询师 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 热门问题 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 lg:col-span-2">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-dark">热门问题</h3>
+                                <div class="relative w-48">
+                                    <input type="text" placeholder="搜索问题..."
+                                           class="pl-9 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none text-sm">
+                                    <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                            </div>
+
+                            <div id="hot-questions-container" class="space-y-4">
+                                <!-- 热门问题将通过JavaScript动态加载 -->
+                                <div class="text-center py-8 text-gray-500">
+                                    <i class="fa fa-spinner fa-spin text-xl mb-2"></i>
+                                    <p>正在加载热门问题...</p>
+                                </div>
+                            </div>
+
+                            <a href="questions.html"
+                               class="mt-6 w-full py-2 text-center text-primary text-sm font-medium border border-primary/20 rounded-lg hover:bg-primary/5 transition-colors">
+                                查看更多问题 <i class="fa fa-angle-down ml-1"></i>
+                            </a>
+                        </div>
+
+                        <!-- 推荐咨询师 -->
+                        <div class="bg-white rounded-xl shadow-card p-6">
+                            <h3 class="text-lg font-semibold text-dark mb-4">推荐咨询师</h3>
+
+                            <div id="recommended-consultants-container" class="space-y-4">
+                                <!-- 推荐咨询师将通过JavaScript动态加载 -->
+                                <div class="text-center py-8 text-gray-500">
+                                    <i class="fa fa-spinner fa-spin text-xl mb-2"></i>
+                                    <p>正在加载推荐咨询师...</p>
+                                </div>
+                            </div>
+
+                            <a href="consult.html"
+                               class="mt-6 w-full py-2 text-center text-primary text-sm font-medium border border-primary/20 rounded-lg hover:bg-primary/5 transition-colors flex items-center justify-center">
+                                查看全部咨询师 <i class="fa fa-angle-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 后端API地址（确保与后端路由一致，添加/api前缀）
+    const API_URL = 'http://localhost:3000/api/basic-stats'; // 后端路由为/api/basic-stats
+
+    // 初始化数据渲染
+    async function initStats() {
+        const token = localStorage.getItem('token'); // 获取JWT Token
+        if (!token) {
+            alert('请先登录');
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            // 发起带认证头的请求
+            const response = await fetch(API_URL, {
+                headers: {
+                    'Authorization': `Bearer ${token}` // 携带Token
+                }
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    localStorage.removeItem('token'); // 清除过期Token
+                    alert('登录状态过期，请重新登录');
+                } else if (response.status === 404) {
+                    alert('接口未找到，请检查后端路由');
+                }
+                throw new Error(`请求失败: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            // 确保数据字段与后端返回一致（后端字段为doctorCount/appointmentCount等）
+            renderCount('questions-count', data.questionCount || 0); // 若后端返回该字段
+            renderCount('consultants-count', data.doctorCount || 0);
+            renderCount('appointments-count', data.appointmentCount || 0);
+            renderCount('records-count', data.consultationCount || 0);
+
+        } catch (error) {
+            console.error('数据加载失败:', error.message);
+            showErrorToast('数据加载失败，请检查网络或重新登录');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // 渲染数字并添加动画效果（优化空值处理）
+    function renderCount(elementId, count) {
+        const element = document.getElementById(elementId);
+        if (!element) {
+            console.warn(`元素 ${elementId} 不存在`);
+            return;
+        }
+
+        // 处理非数字值（防止NaN）
+        const validCount = Math.max(0, parseInt(count, 10));
+
+        const duration = 1000;
+        const frameDuration = 1000 / 60;
+        const totalFrames = Math.round(duration / frameDuration);
+        const easeOutQuad = t => t * (2 - t);
+
+        let frame = 0;
+        const startCount = 0;
+        const animate = () => {
+            frame++;
+            const progress = Math.min(frame / totalFrames, 1); // 防止进度超过1
+            const currentCount = Math.round(startCount + (validCount - startCount) * easeOutQuad(progress));
+
+            element.textContent = currentCount;
+
+            if (frame < totalFrames) {
+                requestAnimationFrame(animate);
+            } else {
+                element.textContent = validCount; // 最终值
+            }
+        };
+
+        element.textContent = startCount; // 初始化显示0
+        requestAnimationFrame(animate);
+    }
+
+    // 设置加载状态（使用更语义化的选择器）
+    function setLoading(isLoading) {
+        const loadingElements = document.querySelectorAll('[data-stat-loading]');
+        loadingElements.forEach(el => {
+            el.style.display = isLoading ? 'block' : 'none';
+        });
+    }
+
+    // 改进的错误提示（限制消息长度）
+    function showErrorToast(message) {
+        if (message.length > 50) message = message.slice(0, 50) + '...';
+        alert(message);
+    }
+
+    // 页面加载时初始化（添加错误边界）
+    try {
+        window.addEventListener('DOMContentLoaded', initStats);
+    } catch (error) {
+        console.error('页面初始化失败:', error);
+        showErrorToast('页面初始化失败，请刷新重试');
+    }
+</script>
+
+
+<script>
+    // 等待DOM加载完成
+    document.addEventListener('DOMContentLoaded', function () {
+        // ------------------------
+        // 常量声明
+        // ------------------------
+        const menuItems = document.querySelectorAll('.menu-item');
+        const userDropdown = document.getElementById('user-dropdown');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarTexts = document.querySelectorAll('.sidebar-text');
+        const currentUserElement = document.getElementById('current-user');
+        const logoutLink = document.getElementById('logout-link');
+        const sidebarLogout = document.getElementById('sidebar-logout');
+        const userAvatar = document.getElementById('user-avatar'); // 头像元素
+        const DEFAULT_AVATAR = 'https://picsum.photos/200/200?random=user'; // 默认头像 URL
+
+        // ------------------------
+        // 初始化用户信息
+        // ------------------------
+        function initUserInfo() {
+            const userStr = localStorage.getItem('user');
+
+            if (userStr) {
+                try {
+                    const user = JSON.parse(userStr);
+                    // 更新用户名显示
+                    currentUserElement.textContent = user.username || '未登录';
+
+                    // 更新头像显示
+                    if (userAvatar) {
+                        // 使用用户ID生成固定的随机头像
+                        userAvatar.src = `https://picsum.photos/80/80?random=${user.userId || Math.random()}`;
+                    }
+
+                    // 更新页面其他位置的用户信息
+                    updateUserProfile(user);
+
+                } catch (error) {
+                    console.error('解析用户信息失败:', error);
+                    clearUserSession();
+                }
+            } else {
+                // 没有用户信息，重定向到登录页
+                redirectToLogin();
+            }
+        }
+
+        // ------------------------
+        // 更新用户资料显示
+        // ------------------------
+        function updateUserProfile(user) {
+            // 辅助函数：安全地更新元素内容
+            function updateElement(id, value) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = value || '未设置';
+                } else {
+                    console.warn(`元素 ${id} 不存在，无法更新`);
+                }
+            }
+
+            // 更新页面上的用户信息
+            updateElement('username-display', user.username);
+            updateElement('email-display', user.email);
+            updateElement('phone-display', user.phone);
+            updateElement('user-type-display', user.userType);
+            updateElement('create-time-display', formatDate(user.createTime));
+            updateElement('last-login-display', formatDate(user.lastLogin));
+
+            // 更新用户头像
+            const userAvatar = document.getElementById('user-avatar');
+            if (userAvatar) {
+                userAvatar.src = `https://picsum.photos/200/200?random=${user.userId || Math.random()}`;
+            } else {
+                console.warn('用户头像元素不存在，无法更新');
+            }
+        }
+
+        // 格式化日期函数
+        function formatDate(dateString) {
+            if (!dateString) return '未设置';
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+
+        // ------------------------
+        // 页面导航处理
+        // ------------------------
+        function handleMenuClick(e) {
+            e.preventDefault();
+            const targetItem = e.currentTarget;
+            const pageId = targetItem.getAttribute('data-page');
+
+            // 移除所有菜单的激活状态
+            menuItems.forEach(item => item.classList.remove('menu-active'));
+            targetItem.classList.add('menu-active');
+
+            // 处理页面跳转（退出登录单独处理）
+            if (pageId === 'login') {
+                handleLogout();
+            } else {
+                // 保存当前激活的菜单项到localStorage
+                localStorage.setItem('activeMenu', pageId);
+                window.location.href = `${pageId}.html`;
+            }
+        }
+
+        // 退出登录函数 - 使用弹窗式确认
+        function handleLogout() {
+            showConfirmModal('确定要退出登录吗？', function() {
+                // 清除localStorage中的所有用户信息
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                localStorage.removeItem('activeMenu');
+
+                window.location.href = 'login.html';
+            });
+        }
+
+        // ------------------------
+        // 清除用户会话
+        // ------------------------
+        function clearUserSession() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            localStorage.removeItem('activeMenu');
+
+            // 重置UI显示
+            if (currentUserElement) {
+                currentUserElement.textContent = '未登录';
+            }
+
+            if (userAvatar) {
+                userAvatar.src = DEFAULT_AVATAR;
+            }
+        }
+
+        // ------------------------
+        // 重定向到登录页
+        // ------------------------
+        function redirectToLogin() {
+            // 保存当前URL，登录后可跳转回来
+            const currentUrl = window.location.href;
+            localStorage.setItem('redirectAfterLogin', currentUrl);
+            window.location.href = 'login.html';
+        }
+
+        // ------------------------
+        // 侧边栏折叠/展开功能
+        // ------------------------
+        function toggleSidebar() {
+            sidebar.classList.toggle('sidebar-expanded');
+            sidebar.classList.toggle('sidebar-collapsed');
+
+            if (sidebar.classList.contains('sidebar-expanded')) {
+                sidebarTexts.forEach(text => text.classList.remove('hidden'));
+            } else {
+                sidebarTexts.forEach(text => text.classList.add('hidden'));
+            }
+
+            // 保存侧边栏状态到localStorage
+            const isExpanded = sidebar.classList.contains('sidebar-expanded');
+            localStorage.setItem('sidebarExpanded', isExpanded);
+        }
+
+        // ------------------------
+// 获取仪表盘统计数据
+// ------------------------
+        function fetchDashboardStats() {
+            // 从localStorage获取JWT令牌
+            const token = localStorage.getItem('token');
+
+            // 实际项目中应该使用fetch API调用后端接口，并带上认证头
+            fetch('/api/dashboard/stats', {
+                headers: {
+                    'Authorization': `Bearer ${token}` // 添加JWT令牌到请求头
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            console.error('认证失败，请重新登录');
+                            // 这里可以添加跳转到登录页面的逻辑
+                            window.location.href = '/login'; // 示例：跳转到登录页
+                        }
+                        throw new Error('获取统计数据失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success && data.data && data.data.totals) {
+                        // 从totals对象中获取统计数据
+                        const totals = data.data.totals;
+
+                        // 更新常见问题数量
+                        const questionsCount = document.getElementById('questions-count');
+                        if (questionsCount) questionsCount.textContent = totals.questions || '0';
+
+                        // 更新专业咨询师数量
+                        const consultantsCount = document.getElementById('consultants-count');
+                        if (consultantsCount) consultantsCount.textContent = totals.doctors || '0';
+
+                        // 更新我的预约数量
+                        const appointmentsCount = document.getElementById('appointments-count');
+                        if (appointmentsCount) appointmentsCount.textContent = totals.appointments || '0';
+
+                        // 更新咨询记录数量 (如果后端没有提供，显示0)
+                        const recordsCount = document.getElementById('records-count');
+                        if (recordsCount) recordsCount.textContent = '0'; // 或 totals.records || '0' 如果后端提供
+                    } else {
+                        console.error('获取统计数据失败，数据格式不正确');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取统计数据失败:', error);
+                    // 使用模拟数据作为备选
+                    setTimeout(() => {
+                        const questionsCount = document.getElementById('questions-count');
+                        if (questionsCount) questionsCount.textContent = '156';
+
+                        const consultantsCount = document.getElementById('consultants-count');
+                        if (consultantsCount) consultantsCount.textContent = '42';
+
+                        const appointmentsCount = document.getElementById('appointments-count');
+                        if (appointmentsCount) appointmentsCount.textContent = '5';
+
+                        const recordsCount = document.getElementById('records-count');
+                        if (recordsCount) recordsCount.textContent = '18';
+                    }, 500);
+                });
+        }
+
+        // ------------------------
+        // 获取热门问题
+        // ------------------------
+        function fetchHotQuestions() {
+            const container = document.getElementById('hot-questions-container');
+
+            fetch('/api/hot-questions')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('获取热门问题失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success && data.data && data.data.length > 0) {
+                        container.innerHTML = '';
+
+                        // 根据点赞数（likeCount）降序排序
+                        const sortedQuestions = [...data.data].sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
+
+                        sortedQuestions.forEach(question => {
+                            const questionElement = document.createElement('div');
+                            questionElement.className = 'p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors';
+
+                            const hasTags = question.tags && question.tags.length > 0;
+                            const tagsHtml = hasTags
+                                ? question.tags.map(tag => `<span class="px-2 py-1 bg-primary/10 text-primary rounded-full mr-1">${tag}</span>`).join('')
+                                : '';
+
+                            questionElement.innerHTML = `
+                      <div class="flex items-start">
+                        <div class="flex-1">
+                          <h4 class="font-medium text-dark">${question.title}</h4>
+                          <div class="flex items-center mt-2 text-xs text-gray-500">
+                            ${tagsHtml}
+                            ${hasTags ? '<span class="mx-2">•</span>' : ''}
+                            <span>${question.likeCount || 0}人关注</span>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                            container.appendChild(questionElement);
+                        });
+                    } else {
+                        container.innerHTML = `
+                  <div class="text-center py-8 text-gray-500">
+                    <i class="fa fa-info-circle text-xl mb-2"></i>
+                    <p>暂无热门问题</p>
+                  </div>
+                `;
+                    }
+                })
+                .catch(error => {
+                    console.error('获取热门问题失败:', error);
+                    container.innerHTML = `
+              <div class="text-center py-8 text-gray-500">
+                <i class="fa fa-exclamation-triangle text-xl mb-2"></i>
+                <p>获取热门问题失败</p>
+              </div>
+            `;
+                });
+        }
+
+
+        // ------------------------
+        // 获取推荐咨询师
+        // ------------------------
+        function fetchRecommendedConsultants() {
+            const container = document.getElementById('recommended-consultants-container');
+
+            // 实际项目中应该使用fetch API调用后端接口
+            fetch('/api/recommended-consultants')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('获取推荐咨询师失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success && data.data && data.data.length > 0) {
+                        // 清空加载状态
+                        container.innerHTML = '';
+                        // 渲染推荐咨询师
+                        data.data.forEach(consultant => {
+                            const consultantElement = document.createElement('div');
+                            consultantElement.className = 'flex items-center p-3 hover:bg-gray-50 rounded-lg transition-all duration-300';
+                            // 兼容后端返回的不同字段名
+                            const name = consultant.doctor_name || consultant.name || '未知咨询师';
+                            const title = consultant.department || consultant.title || '心理咨询';
+                            const department = consultant.department || '';
+                            const score = consultant.score || consultant.grade || 0;
+                            const appointmentCount = consultant.appointmentCount || 0;
+                            consultantElement.innerHTML = `
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <h4 class="font-medium text-dark">${name}</h4>
+                      <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
+                        ${title}
+                      </span>
+                    </div>
+                    <p class="text-gray-500 text-xs mt-1">${department}</p>
+                    <div class="flex items-center mt-2">
+                      <div class="flex text-yellow-400 text-xs">
+                        ${generateStarRating(score)}
+                      </div>
+                      <span class="text-gray-500 text-xs ml-2">${score} (${appointmentCount}条评价)</span>
+                    </div>
+                    <div class="flex items-center mt-2 text-xs text-gray-500">
+                      <span class="flex items-center"><i class="fa fa-check-circle text-success mr-1"></i> 专业认证</span>
+                      <span class="mx-2">•</span>
+                      <span class="flex items-center"><i class="fa fa-clock-o mr-1"></i> 可预约</span>
+                    </div>
+                  </div>
+                  <button
+                    class="px-3 py-1 text-xs bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm hover:shadow transform hover:-translate-y-0.5 appointment-btn">
+                    立即预约
+                  </button>
+                </div>
+              `;
+                            container.appendChild(consultantElement);
+                        });
+                    } else {
+                        container.innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                  <i class="fa fa-info-circle text-xl mb-2"></i>
+                  <p>暂无推荐咨询师</p>
+                </div>
+              `;
+                    }
+                })
+                .catch(error => {
+                    console.error('获取推荐咨询师失败:', error);
+                    container.innerHTML = `
+              <div class="text-center py-8 text-gray-500">
+                <i class="fa fa-exclamation-triangle text-xl mb-2"></i>
+                <p>获取推荐咨询师失败</p>
+              </div>
+            `;
+                });
+        }
+
+        // ------------------------
+        // 生成星级评分HTML
+        // ------------------------
+        function generateStarRating(score) {
+            // 将评分转换为整数部分和小数部分
+            const whole = Math.floor(score);
+            const fraction = score - whole;
+
+            let stars = '';
+
+            // 添加完整的星星
+            for (let i = 0; i < whole; i++) {
+                stars += '<i class="fa fa-star"></i>';
+            }
+
+            // 添加半颗星星（如果有小数部分）
+            if (fraction >= 0.5) {
+                stars += '<i class="fa fa-star-half-o"></i>';
+            }
+
+            // 添加空星星
+            const emptyStars = 5 - whole - (fraction >= 0.5 ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="fa fa-star-o"></i>';
+            }
+
+            return stars;
+        }
+
+        // ------------------------
+        // 通知提醒功能
+        // ------------------------
+        async function loadNotifications() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch('/api/notifications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('获取通知失败');
+                const result = await response.json();
+                if (result.success && result.data) {
+                    const data = result.data;
+                    const badge = document.getElementById('notification-badge');
+                    const list = document.getElementById('notification-list');
+                    
+                    const totalCount = data.notifications ? data.notifications.length : 0;
+                    
+                    if (badge) {
+                        if (totalCount > 0) {
+                            badge.textContent = totalCount > 99 ? '99+' : totalCount;
+                            badge.classList.remove('hidden');
+                        } else {
+                            badge.classList.add('hidden');
+                        }
+                    }
+                    
+                    if (list) {
+                        if (data.notifications && data.notifications.length > 0) {
+                            list.innerHTML = data.notifications.map(n => {
+                                const iconMap = {
+                                    'pending_appointment': 'fa-hourglass-half text-warning',
+                                    'approved_appointment': 'fa-check-circle text-success',
+                                    'unread_message': 'fa-comment text-primary'
+                                };
+                                const icon = iconMap[n.type] || 'fa-bell text-gray-400';
+                                return `
+                                    <div class="flex items-start p-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-b-0 group">
+                                        <a href="${n.link || '#'}" onclick="dismissNotification('${n.type}')" class="flex items-start flex-1 min-w-0">
+                                            <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                <i class="fa ${icon}"></i>
+                                            </div>
+                                            <div class="ml-3 flex-1 min-w-0">
+                                                <p class="text-sm text-gray-700">${n.message}</p>
+                                                <p class="text-xs text-gray-400 mt-0.5">${formatChatTime(n.time)}</p>
+                                            </div>
+                                        </a>
+                                        <button onclick="event.stopPropagation(); dismissNotification('${n.type}')" class="ml-2 w-6 h-6 rounded-full flex items-center justify-center text-gray-300 hover:text-danger hover:bg-gray-100 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0" title="忽略此通知">
+                                            <i class="fa fa-times text-xs"></i>
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('');
+                        } else {
+                            list.innerHTML = `
+                                <div class="p-4 text-center text-gray-400 text-sm">
+                                    <i class="fa fa-bell-slash text-xl mb-1"></i>
+                                    <p>暂无新通知</p>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载通知失败:', error);
+            }
+        }
+        
+        function formatChatTime(dateStr) {
+            if (!dateStr) return '';
+            try {
+                const date = new Date(dateStr);
+                if (isNaN(date.getTime())) return '';
+                const now = new Date();
+                const isToday = date.toDateString() === now.toDateString();
+                if (isToday) {
+                    return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+                }
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                if (date.toDateString() === yesterday.toDateString()) {
+                    return '昨天 ' + date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+                }
+                return (date.getMonth() + 1) + '/' + date.getDate();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // 忽略某类通知
+        async function dismissNotification(type) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const response = await fetch(`/api/notifications/${type}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    loadNotifications();
+                }
+            } catch (error) {
+                console.error('忽略通知失败:', error);
+            }
+        }
+        window.dismissNotification = dismissNotification;
+
+        // 通知按钮交互
+        function initNotifications() {
+            const notifBtn = document.getElementById('notification-btn');
+            const notifDropdown = document.getElementById('notification-dropdown');
+            const notifRefresh = document.getElementById('notification-refresh');
+            
+            if (notifBtn && notifDropdown) {
+                notifBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isHidden = notifDropdown.classList.contains('hidden');
+                    notifDropdown.classList.toggle('hidden');
+                    if (isHidden) {
+                        loadNotifications();
+                    }
+                });
+                
+                document.addEventListener('click', (e) => {
+                    if (!notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+                        notifDropdown.classList.add('hidden');
+                    }
+                });
+            }
+            
+            if (notifRefresh) {
+                notifRefresh.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadNotifications();
+                });
+            }
+        }
+
+        // ------------------------
+        // 初始化功能绑定
+        // ------------------------
+        function init() {
+            // 初始化用户信息
+            initUserInfo();
+            
+            // 初始化通知
+            initNotifications();
+            loadNotifications();
+
+            // 恢复上次激活的菜单项
+            const activeMenu = localStorage.getItem('activeMenu');
+            if (activeMenu) {
+                const activeMenuItem = document.querySelector(`.menu-item[data-page="${activeMenu}"]`);
+                if (activeMenuItem) {
+                    menuItems.forEach(item => item.classList.remove('menu-active'));
+                    activeMenuItem.classList.add('menu-active');
+                }
+            }
+
+            // 绑定侧边栏菜单点击事件
+            menuItems.forEach(item => {
+                item.addEventListener('click', handleMenuClick);
+            });
+
+            // 绑定用户下拉菜单中的菜单项
+            const userMenuLinks = document.querySelectorAll('.menu-link');
+            userMenuLinks.forEach(link => {
+                link.addEventListener('click', handleMenuClick);
+            });
+
+            // 绑定用户菜单下拉切换
+            const userMenuButton = document.getElementById('user-menu-button');
+            userMenuButton.addEventListener('click', function (e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('hidden');
+            });
+
+            // 点击页面其他位置关闭用户菜单
+            document.addEventListener('click', function () {
+                userDropdown.classList.add('hidden');
+            });
+
+            // 绑定侧边栏折叠/展开功能
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            sidebarToggle.addEventListener('click', toggleSidebar);
+
+            // 恢复侧边栏状态
+            const sidebarExpanded = localStorage.getItem('sidebarExpanded') === 'true';
+            if (sidebarExpanded !== null) {
+                if (sidebarExpanded) {
+                    sidebar.classList.add('sidebar-expanded');
+                    sidebar.classList.remove('sidebar-collapsed');
+                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
+                } else {
+                    sidebar.classList.add('sidebar-collapsed');
+                    sidebar.classList.remove('sidebar-expanded');
+                    sidebarTexts.forEach(text => text.classList.add('hidden'));
+                }
+
+                const footer = sidebar.querySelector('.p-4.border-t');
+                if (footer) {
+                    footer.classList.toggle('hidden', !sidebarExpanded);
+                }
+            }
+
+            // 绑定退出登录按钮
+            [logoutLink, sidebarLogout].forEach(button => {
+                if (button) {
+                    button.addEventListener('click', handleLogout);
+                }
+            });
+
+            // 获取仪表盘统计数据
+            fetchDashboardStats();
+
+            // 获取热门问题
+            fetchHotQuestions();
+
+            // 获取推荐咨询师
+            fetchRecommendedConsultants();
+
+            // 添加页面加载动画
+            document.body.classList.add('loaded');
+        }
+
+        // 执行初始化
+        init();
+    });
+</script>
+
+
+<!-- 自定义弹窗遮罩层 -->
+<div id="confirm-modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden fade-in flex items-center justify-center">
+    <div id="confirm-modal" class="bg-white rounded-2xl shadow-2xl w-80 sm:w-96 p-6 fade-in slide-in">
+        <div class="text-center">
+            <div class="w-16 h-16 mx-auto bg-warning/10 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-exclamation-triangle text-warning text-3xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">确认操作</h3>
+            <p id="confirm-modal-message" class="text-gray-600 mb-6">确定要执行此操作吗？</p>
+        </div>
+        <div class="flex space-x-3">
+            <button id="confirm-modal-cancel"
+                    class="flex-1 py-2.5 px-4 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-all">
+                <i class="fa fa-times mr-1"></i>取消
+            </button>
+            <button id="confirm-modal-confirm"
+                    class="flex-1 py-2.5 px-4 bg-danger text-white rounded-lg font-medium hover:bg-danger/90 transition-all">
+                <i class="fa fa-check mr-1"></i>确定
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------------
+    // 自定义弹窗确认函数
+    // ------------------------
+    function showConfirmModal(message, onConfirm) {
+        const overlay = document.getElementById('confirm-modal-overlay');
+        const modalMessage = document.getElementById('confirm-modal-message');
+        const cancelBtn = document.getElementById('confirm-modal-cancel');
+        const confirmBtn = document.getElementById('confirm-modal-confirm');
+
+        // 设置消息
+        modalMessage.textContent = message;
+
+        // 显示弹窗
+        overlay.classList.remove('hidden');
+
+        // 取消按钮
+        cancelBtn.onclick = function() {
+            overlay.classList.add('hidden');
+        };
+
+        // 确定按钮
+        confirmBtn.onclick = function() {
+            overlay.classList.add('hidden');
+            if (typeof onConfirm === 'function') {
+                onConfirm();
+            }
+        };
+
+        // 点击遮罩层关闭
+        overlay.onclick = function(e) {
+            if (e.target === overlay) {
+                overlay.classList.add('hidden');
+            }
+        };
+    }
+</script>
+
+</body>
+</html>

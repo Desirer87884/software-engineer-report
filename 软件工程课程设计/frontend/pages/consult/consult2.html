@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>咨询会话</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#0FC6C2',
+                        neutral: {
+                            100: '#F2F3F5',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .text-balance {
+                text-wrap: balance;
+            }
+
+            .card-hover-effect {
+                transition: all 0.3s ease;
+            }
+
+            .card-hover-effect:hover {
+                transform: translateY(-5px);
+            }
+
+            .message-appear {
+                animation: fadeIn 0.3s ease forwards;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral-100 font-inter text-neutral-700 min-h-screen flex flex-col">
+<!-- 顶部导航栏 -->
+<header class="bg-white shadow-sm sticky top-0 z-50 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-heartbeat text-primary text-2xl"></i>
+            <h1 class="text-xl font-bold text-neutral-700">心理健康管理系统</h1>
+        </div>
+        <div class="hidden md:flex items-center space-x-6">
+            <nav class="flex space-x-6">
+                <a href="main.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-home mr-1"></i> 首页
+                </a>
+                <a href="questions.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-book mr-1"></i> 问题百科
+                </a>
+                <a href="consult.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-user-md mr-1"></i> 名医咨询
+                </a>
+                <a href="appointment.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-calendar-alt mr-1"></i> 预约管理
+                </a>
+                <a href="mood-diary.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-smile mr-1"></i> 情绪日记
+                </a>
+                <a href="personconsultrecord.html" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-solid fa-history mr-1"></i> 咨询记录
+                </a>
+            </nav>
+            <div class="flex items-center space-x-3">
+                <button class="bg-neutral-100 hover:bg-neutral-200 p-2 rounded-full text-neutral-600 transition-colors relative"
+                        id="notificationBtn">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <div class="flex items-center space-x-2 relative" id="user-dropdown-trigger">
+                    <img id="navUserAvatar" src="https://picsum.photos/32/32" alt="用户头像"
+                         class="w-8 h-8 rounded-full border-2 border-primary">
+                    <span id="navUsername" class="text-sm font-medium">张小明</span>
+                    <i class="fa-solid fa-caret-down text-xs text-neutral-500"></i>
+
+                    <!-- 用户下拉菜单 -->
+                    <div id="user-dropdown"
+                         class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 opacity-0 invisible transition-all duration-200 transform origin-top-right scale-95">
+                        <div class="absolute -top-1.5 right-5 w-3 h-3 bg-white rotate-45 border-l border-t border-neutral-100"></div>
+
+                        <a href="personalinformation.html" data-page="personalinformation"
+                           class="flex items-center px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 group transition-colors duration-150">
+                            <i class="fa fa-user-circle mr-2 text-neutral-400 group-hover:text-primary transition-colors duration-150"></i>
+                            <span>个人资料</span>
+                        </a>
+                        <a href="personalsetting.html" data-page="personalsetting"
+                           class="flex items-center px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 group transition-colors duration-150">
+                            <i class="fa fa-cog mr-2 text-neutral-400 group-hover:text-primary transition-colors duration-150"></i>
+                            <span>设置</span>
+                        </a>
+                        <div class="border-t border-neutral-100 my-1"></div>
+                        <a href="javascript:void(0)" id="logout-link"
+                           class="flex items-center px-4 py-2 text-sm text-danger hover:bg-red-50 group transition-colors duration-150">
+                            <i class="fa fa-sign-out mr-2 text-danger/80 group-hover:text-danger transition-colors duration-150"></i>
+                            <span>退出登录</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="md:hidden text-neutral-700 text-xl">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</header>
+
+<!-- 用户信息侧边栏 -->
+<div id="userProfile" class="fixed inset-0 bg-black/50 z-50 hidden">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-md mx-auto mt-10 p-6 transform transition-all duration-300 scale-95 opacity-0"
+         id="profileCard">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">个人信息</h3>
+            <button onclick="closeProfile()" class="text-neutral-400 hover:text-neutral-700">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="relative mb-3">
+                <img id="profileAvatar" src="https://picsum.photos/100/100" alt="用户头像"
+                     class="w-24 h-24 rounded-full mb-1 border-4 border-primary/20">
+                <label for="avatarUpload"
+                       class="absolute bottom-0 right-0 bg-primary text-white rounded-full p-1 cursor-pointer">
+                    <i class="fa-solid fa-camera"></i>
+                    <input type="file" id="avatarUpload" accept="image/*" class="hidden">
+                </label>
+            </div>
+            <h4 id="profileUsername" class="font-semibold">张小明</h4>
+            <p id="profileUserType" class="text-sm text-neutral-500">普通用户</p>
+            <div class="w-full mt-4 border-t border-neutral-200 pt-4">
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-neutral-500">姓名</p>
+                        <p id="profileName" class="font-medium">张小明</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-neutral-500">邮箱</p>
+                        <p id="profileEmail" class="font-medium">zhang@example.com</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-neutral-500">电话</p>
+                        <p id="profilePhone" class="font-medium">138****5678</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fa-solid fa-calendar"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-neutral-500">注册时间</p>
+                        <p id="profileCreateTime" class="font-medium">2025-01-15</p>
+                    </div>
+                </div>
+            </div>
+            <button class="w-full mt-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+                    onclick="showEditProfile()">
+                编辑个人信息
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑个人信息模态框 -->
+<div id="editProfileModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl mx-4 overflow-hidden transform transition-all duration-300 scale-95 opacity-0"
+         id="editModalContent">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">编辑个人信息</h3>
+                <button onclick="closeEditProfile()" class="text-neutral-400 hover:text-neutral-700">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <form id="editProfileForm" onsubmit="updateUserInfo(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-1">用户名</label>
+                        <input type="text" id="editUsername"
+                               class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                               placeholder="请输入用户名">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-1">邮箱</label>
+                        <input type="email" id="editEmail"
+                               class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                               placeholder="请输入邮箱">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-1">电话</label>
+                        <input type="tel" id="editPhone"
+                               class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                               placeholder="请输入电话">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-1">性别</label>
+                        <select id="editSex"
+                                class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                            <option value="保密">保密</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-1">年龄</label>
+                        <input type="number" id="editAge"
+                               class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                               placeholder="请输入年龄">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-1">身份</label>
+                        <input type="text" id="editIdentity"
+                               class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                               placeholder="请输入身份">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-neutral-700 mb-1">地址</label>
+                    <input type="text" id="editAddress"
+                           class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                           placeholder="请输入地址">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-neutral-700 mb-1">个人简介</label>
+                    <textarea id="editBio" rows="3"
+                              class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                              placeholder="请输入个人简介"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeEditProfile()"
+                            class="px-4 py-2 border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors">
+                        取消
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                        保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 主要内容区 -->
+<main class="flex-grow container mx-auto px-4 py-6">
+    <!-- 咨询师信息头部 -->
+    <div class="bg-white rounded-xl shadow-card p-6 mb-6" id="consultantInfo">
+        <div class="flex items-center">
+            <img id="consultantImage" src="https://picsum.photos/80/80?random=1" alt="咨询师头像"
+                 class="w-16 h-16 rounded-full object-cover">
+            <div class="ml-4">
+                <h1 id="consultantName" class="text-xl font-bold">加载中...</h1>
+                <p id="consultantTitle" class="text-neutral-500">加载中...</p>
+                <div class="flex items-center mt-1">
+                    <div class="flex text-yellow-400">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                    </div>
+                    <span id="consultantRating" class="ml-2 text-sm text-neutral-600">加载中...</span>
+                </div>
+            </div>
+            <div class="ml-auto flex items-center">
+                <span id="consultantPrice" class="text-lg font-semibold text-primary">加载中...</span>
+                <button class="ml-4 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center">
+                    <i class="fa-solid fa-calendar-plus mr-2"></i> 预约咨询
+                </button>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-neutral-200">
+            <div class="flex flex-wrap gap-2">
+                <span class="text-sm font-medium">擅长领域：</span>
+                <span id="consultantExpertise" class="text-sm text-neutral-600">加载中...</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-2">
+                <span class="text-sm font-medium">从业年限：</span>
+                <span id="consultantExperience" class="text-sm text-neutral-600">加载中...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 咨询会话区域 -->
+    <div class="bg-white rounded-xl shadow-card overflow-hidden flex flex-col h-[500px]">
+        <!-- 消息列表 -->
+        <div id="messageContainer" class="flex-grow overflow-y-auto p-4 space-y-4">
+            <div class="flex justify-center">
+                <div class="animate-pulse bg-neutral-200 text-neutral-500 px-3 py-1 rounded-full text-xs">
+                    加载聊天记录中...
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="border-t border-neutral-200 p-4">
+            <div class="flex items-center">
+                <button class="text-neutral-400 hover:text-primary transition-colors p-2">
+                    <i class="fa-solid fa-image text-xl"></i>
+                </button>
+                <button class="text-neutral-400 hover:text-primary transition-colors p-2">
+                    <i class="fa-solid fa-file text-xl"></i>
+                </button>
+                <div class="flex-grow mx-2">
+                    <textarea id="messageInput" placeholder="输入你的问题..."
+                              class="w-full border border-neutral-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none h-12 text-sm"></textarea>
+                </div>
+                <button id="sendButton"
+                        class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center">
+                    <span>发送</span>
+                    <i class="fa-solid fa-paper-plane ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- 页脚 -->
+<footer class="bg-white border-t border-neutral-200 py-6 mt-8">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-heartbeat text-primary text-xl"></i>
+                    <span class="font-bold text-neutral-700">心理健康管理系统</span>
+                </div>
+                <p class="text-sm text-neutral-500 mt-1">专业的心理健康咨询与管理平台</p>
+            </div>
+            <div class="flex space-x-6">
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-brands fa-weibo text-xl"></i>
+                </a>
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-brands fa-wechat text-xl"></i>
+                </a>
+                <a href="#" class="text-neutral-500 hover:text-primary transition-colors">
+                    <i class="fa-brands fa-linkedin text-xl"></i>
+                </a>
+            </div>
+        </div>
+        <div class="mt-6 pt-6 border-t border-neutral-200 text-center text-sm text-neutral-500">
+            <p>© 2025 心理健康管理系统 版权所有</p>
+        </div>
+    </div>
+</footer>
+
+<!-- 返回顶部按钮 -->
+<button id="backToTopBtn"
+        class="fixed bottom-6 right-6 bg-primary/80 hover:bg-primary text-white rounded-full p-3 shadow-lg transition-all transform translate-y-20 opacity-0">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+    // 全局变量，用于存储会话状态
+    let currentUser = null;
+    let currentDoctor = null;
+    let conversationId = null;
+    let isConversationInitialized = false;
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            console.log('开始初始化页面...');
+
+            // 初始化用户信息
+            await initUserInfo();
+
+            // 初始化聊天页面
+            await initChatPage();
+
+            // 初始化下拉菜单
+            initDropdown();
+
+            // 初始化其他功能
+            initUIEvents();
+
+            console.log('页面初始化完成');
+            isConversationInitialized = true;
+        } catch (error) {
+            console.error('页面初始化失败:', error);
+            showError('页面初始化失败，请刷新页面重试');
+        }
+    });
+
+    // 获取并初始化用户信息
+    async function initUserInfo() {
+        try {
+            // 从localStorage中获取token
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.error('未找到token，用户可能未登录');
+                return;
+            }
+
+            // 调用API获取用户信息
+            const response = await fetch('/api/user-info', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`获取用户信息失败: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (result.success) {
+                currentUser = result.user;
+                updateUserUI(currentUser);
+                console.log('用户信息初始化成功');
+            } else {
+                console.error('获取用户信息失败:', result.message);
+            }
+        } catch (error) {
+            console.error('获取用户信息发生错误:', error);
+        }
+    }
+
+    // 初始化聊天页面
+    async function initChatPage() {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const doctorId = parseInt(urlParams.get('doctorId'), 10);
+
+            if (isNaN(doctorId) || doctorId <= 0) {
+                throw new Error('无效的医生ID');
+            }
+
+            // 加载医生信息
+            try {
+                await loadDoctorInfo(doctorId);
+            } catch (error) {
+                console.error('加载医生信息失败:', error);
+                setDefaultDoctor();
+            }
+
+            // 初始化或恢复会话
+            await initializeOrResumeConversation(doctorId);
+
+            // 初始化 WebSocket 实时连接（优先使用，失败则回退到轮询）
+            initWebSocket();
+
+            console.log('聊天页面初始化完成');
+        } catch (error) {
+            console.error('初始化失败:', error);
+            showError('聊天页面初始化失败，请刷新页面重试');
+        }
+    }
+
+    // 确保会话有效（合并并优化版本）
+    async function ensureValidConversation() {
+        console.log('检查会话有效性...');
+
+        // 如果会话已经初始化但ID为空，尝试恢复
+        if (!conversationId && isConversationInitialized) {
+            console.log('会话已初始化但ID为空，尝试从localStorage恢复');
+            conversationId = localStorage.getItem('currentConversationId');
+
+            // 检查doctorId是否匹配
+            const urlParams = new URLSearchParams(window.location.search);
+            const doctorId = parseInt(urlParams.get('doctorId'), 10);
+            const savedDoctorId = localStorage.getItem('currentDoctorId');
+
+            if (!conversationId || !savedDoctorId || parseInt(savedDoctorId) !== doctorId) {
+                console.error('会话ID未定义或医生ID不匹配');
+                showErrorToast('会话已过期，请刷新页面重新开始');
+                return false;
+            }
+        }
+
+        // 如果会话未初始化，尝试初始化
+        if (!isConversationInitialized) {
+            console.log('会话未初始化，尝试初始化...');
+            const urlParams = new URLSearchParams(window.location.search);
+            const doctorId = parseInt(urlParams.get('doctorId'), 10);
+
+            if (isNaN(doctorId) || doctorId <= 0) {
+                console.error('无效的医生ID');
+                showErrorToast('医生ID无效，请返回重新选择医生');
+                return false;
+            }
+
+            try {
+                await initializeOrResumeConversation(doctorId);
+                isConversationInitialized = true;
+                return true;
+            } catch (error) {
+                console.error('会话初始化失败:', error);
+                showErrorToast('会话初始化失败，请刷新页面重试');
+                return false;
+            }
+        }
+
+        // 验证会话有效性
+        if (conversationId) {
+            console.log('验证会话ID:', conversationId);
+            const isValid = await checkConversationValidity(conversationId);
+
+            if (isValid) {
+                console.log('会话有效');
+                return true;
+            }
+
+            console.warn('会话已过期');
+        } else {
+            console.error('会话ID未定义');
+        }
+
+        // 会话无效，清除并提示用户
+        conversationId = null;
+        localStorage.removeItem('currentConversationId');
+        localStorage.removeItem('currentDoctorId');
+        showErrorToast('会话已过期，请刷新页面重新开始');
+        return false;
+    }
+
+    // 发送消息（改进会话状态管理）
+    async function sendMessage() {
+        try {
+            const messageInput = document.getElementById('messageInput');
+            const content = messageInput.value.trim();
+
+            if (!content) return;
+
+            console.log('[sendMessage] 准备发送消息...');
+
+            // 确保会话有效且已初始化
+            const isSessionReady = await ensureSessionReady();
+            if (!isSessionReady) {
+                console.log('[sendMessage] 会话未准备好，尝试重新初始化...');
+
+                // 尝试重新初始化会话
+                const urlParams = new URLSearchParams(window.location.search);
+                const doctorId = parseInt(urlParams.get('doctorId'), 10);
+
+                if (doctorId) {
+                    await createAndInitializeNewConversation(doctorId);
+                    console.log('[sendMessage] 会话已重新初始化');
+                } else {
+                    console.error('[sendMessage] 无效的医生ID，无法重新初始化会话');
+                    showErrorToast('会话未就绪，请刷新页面');
+                    return;
+                }
+            }
+
+            console.log('[sendMessage] 会话就绪，继续发送消息，conversationId:', conversationId);
+
+            // 创建临时消息
+            const tempId = `temp-${Date.now()}`;
+            const messageContainer = document.getElementById('messageContainer');
+            const tempMessage = createTempMessage(content, tempId);
+            messageContainer.appendChild(tempMessage);
+            scrollToBottom();
+
+            // 清空输入框
+            const originalContent = content;
+            messageInput.value = '';
+
+            // 发送消息到服务器
+            const response = await fetch('/api/messages/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({
+                    conversationId,
+                    content: originalContent,
+                    senderType: 'user'
+                })
+            });
+
+            // 处理响应
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(`发送消息失败: ${response.status} - ${errorData.message}`);
+            }
+
+            const result = await response.json();
+            console.log('[sendMessage] 服务器响应:', result);
+
+            if (result.success) {
+                console.log('[sendMessage] 消息发送成功，更新UI');
+                replaceTempMessage(tempId, originalContent, result.messageId);
+                // 更新最后消息ID，确保轮询能正确识别新消息
+                lastMessageId = String(result.messageId);
+            } else {
+                console.error('[sendMessage] 发送失败:', result.message);
+                updateMessageStatus(tempId, 'error');
+                showErrorToast(`发送失败: ${result.message}`);
+                messageInput.value = originalContent;
+            }
+        } catch (error) {
+            console.error('[sendMessage] 错误:', error);
+            if (typeof originalContent !== 'undefined') {
+                messageInput.value = originalContent;
+            }
+            if (typeof tempId !== 'undefined') {
+                updateMessageStatus(tempId, 'error');
+            }
+            showErrorToast(`发送错误: ${error.message}`);
+        }
+    }
+
+    // 获取该患者所有会话ID（用于轮询所有会话中的医生回复）
+    async function getAllConversationIds() {
+        if (!conversationId) return [conversationId];
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/conversations/${conversationId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!response.ok) return [conversationId];
+            const result = await response.json();
+            if (result.success && result.conversation && result.conversation.conversation_ids) {
+                return result.conversation.conversation_ids;
+            }
+            return [conversationId];
+        } catch (e) {
+            return [conversationId];
+        }
+    }
+
+
+    // 确保会话就绪（改进版）
+    async function ensureSessionReady() {
+        try {
+            // 检查会话ID是否存在
+            if (!conversationId) {
+                console.log('[ensureSessionReady] 会话ID不存在，尝试恢复...');
+                conversationId = localStorage.getItem('currentConversationId');
+
+                if (!conversationId) {
+                    console.log('[ensureSessionReady] 无法恢复会话ID');
+                    return false;
+                }
+            }
+
+            // 验证会话有效性
+            const isValid = await checkConversationValidity(conversationId);
+            if (!isValid) {
+                console.log('[ensureSessionReady] 会话无效');
+                return false;
+            }
+
+            // 检查会话是否已初始化完成
+            const isInitialized = await checkSessionInitialized(conversationId);
+            if (!isInitialized) {
+                console.log('[ensureSessionReady] 会话未初始化完成');
+                return false;
+            }
+
+            console.log('[ensureSessionReady] 会话已就绪');
+            return true;
+        } catch (error) {
+            console.error('[ensureSessionReady] 错误:', error);
+            return false;
+        }
+    }
+
+    // 检查会话是否已初始化完成（新增方法）
+    async function checkSessionInitialized(conversationId) {
+        try {
+            const response = await fetch(`/api/conversations/${conversationId}/status`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`获取会话状态失败: ${response.status}`);
+            }
+
+            const result = await response.json();
+            return result.initialized || false;
+        } catch (error) {
+            console.error('[checkSessionInitialized] 错误:', error);
+            return false;
+        }
+    }
+
+    // 检查会话是否有效
+    async function checkConversationValidity(conversationId) {
+        try {
+            const response = await fetch(`/api/conversations/${conversationId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if (!response.ok) {
+                return false;
+            }
+            const result = await response.json();
+            return result.success === true;
+        } catch (error) {
+            console.error('[checkConversationValidity] 错误:', error);
+            return false;
+        }
+    }
+
+    // 初始化或恢复会话
+    async function initializeOrResumeConversation(doctorId) {
+        try {
+            // 尝试从URL参数获取会话ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlConversationId = urlParams.get('conversationId');
+
+            if (urlConversationId) {
+                const isValid = await checkConversationValidity(urlConversationId);
+                if (isValid) {
+                    conversationId = urlConversationId;
+                    localStorage.setItem('currentConversationId', conversationId);
+                    localStorage.setItem('currentDoctorId', doctorId);
+                    await loadConversation(conversationId);
+                    return;
+                }
+                console.warn('URL中的会话ID无效');
+            }
+
+            // 尝试从localStorage恢复会话
+            const savedConversationId = localStorage.getItem('currentConversationId');
+            const savedDoctorId = localStorage.getItem('currentDoctorId');
+
+            if (savedConversationId && savedDoctorId && parseInt(savedDoctorId) === doctorId) {
+                const isValid = await checkConversationValidity(savedConversationId);
+                if (isValid) {
+                    conversationId = savedConversationId;
+                    await loadConversation(conversationId);
+                    return;
+                }
+                // 清除无效的会话ID
+                localStorage.removeItem('currentConversationId');
+            }
+
+            // 创建新会话
+            await createAndInitializeNewConversation(doctorId);
+        } catch (error) {
+            console.error('初始化或恢复会话失败:', error);
+            showError('会话初始化失败，请刷新页面重试');
+        }
+    }
+
+    // 创建并初始化新会话
+    async function createAndInitializeNewConversation(doctorId) {
+        try {
+            const conversationData = await createNewConversation(doctorId);
+            conversationId = conversationData.conversationId;
+            console.log('新会话ID:', conversationId);
+
+            // 保存会话ID和医生ID到localStorage
+            localStorage.setItem('currentConversationId', conversationId);
+            localStorage.setItem('currentDoctorId', doctorId);
+
+            // 更新URL参数，以便刷新页面时保持会话
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('conversationId', conversationId);
+            window.history.replaceState(null, null, currentUrl.toString());
+
+            await loadConversation(conversationId);
+        } catch (error) {
+            console.error('创建新会话失败:', error);
+            throw new Error('无法创建会话，请稍后再试');
+        }
+    }
+
+    // 添加showErrorToast函数实现
+    function showErrorToast(message) {
+        // 创建toast元素
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-y-10 opacity-0';
+        toast.textContent = message;
+
+        // 添加到页面
+        document.body.appendChild(toast);
+
+        // 显示toast
+        setTimeout(() => {
+            toast.classList.remove('translate-y-10', 'opacity-0');
+        }, 10);
+
+        // 3秒后隐藏
+        setTimeout(() => {
+            toast.classList.add('translate-y-10', 'opacity-0');
+            setTimeout(() => {
+                document.body.removeChild(toast);
+            }, 300);
+        }, 3000);
+    }
+
+    // 创建临时消息的辅助函数
+    function createTempMessage(content, tempId) {
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' +
+            now.getMinutes().toString().padStart(2, '0');
+
+        const tempMessage = document.createElement('div');
+        tempMessage.className = 'flex items-start justify-end message-appear';
+        tempMessage.id = tempId;
+        tempMessage.innerHTML = `
+        <div class="max-w-[80%]">
+            <div class="bg-primary/70 text-white rounded-lg rounded-tr-none p-3 text-sm">
+                ${content}
+                <span class="ml-2 text-xs animate-pulse">发送中...</span>
+            </div>
+            <div class="flex justify-end">
+                <span class="text-xs text-neutral-400 mr-2">${timeStr}</span>
+            </div>
+        </div>
+    `;
+
+        return tempMessage;
+    }
+
+    // 替换临时消息为正式消息
+    function replaceTempMessage(tempId, content, messageId) {
+        const tempElement = document.getElementById(tempId);
+        if (!tempElement) return;
+
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' +
+            now.getMinutes().toString().padStart(2, '0');
+
+        const messageElement = document.createElement('div');
+        messageElement.className = 'flex items-start justify-end message-appear';
+        messageElement.id = messageId;
+        messageElement.innerHTML = `
+        <div class="max-w-[80%]">
+            <div class="bg-primary text-white rounded-lg rounded-tr-none p-3 text-sm">
+                ${content}
+            </div>
+            <div class="flex justify-end">
+                <span class="text-xs text-neutral-400 mr-2">${timeStr}</span>
+            </div>
+        </div>
+    `;
+
+        tempElement.parentNode.replaceChild(messageElement, tempElement);
+    }
+
+    // 更新消息状态
+    function updateMessageStatus(tempId, status) {
+        const messageElement = document.getElementById(tempId);
+        if (!messageElement) return;
+
+        const statusText = status === 'error' ? '发送失败' : status;
+        const statusClass = status === 'error' ? 'text-red-400' : 'text-yellow-400';
+
+        const statusElement = messageElement.querySelector('span');
+        if (statusElement) {
+            statusElement.textContent = statusText;
+            statusElement.classList.remove('animate-pulse', 'text-yellow-400');
+            statusElement.classList.add(statusClass);
+        }
+    }
+
+    // 确保createNewConversation函数接收数字类型的doctorId
+    async function createNewConversation(doctorId) {
+        console.log('创建会话，doctorId类型:', typeof doctorId, '值:', doctorId);
+
+        // 验证参数类型
+        if (typeof doctorId !== 'number' || isNaN(doctorId)) {
+            throw new Error('医生ID必须为数字');
+        }
+
+        try {
+            const response = await fetch('/api/conversations/new', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({doctorId}) // 直接传递数字ID
+            });
+
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || '创建会话失败');
+
+            return data;
+        } catch (error) {
+            console.error('创建会话失败:', error);
+            throw error;
+        }
+    }
+
+    // 加载已有会话（合并所有会话的消息）
+    async function loadConversation(conversationId) {
+        try {
+            // 先加载医生信息
+            const doctorId = localStorage.getItem('currentDoctorId');
+            if (doctorId) {
+                await loadDoctorInfo(doctorId);
+            } else {
+                console.warn('未找到医生ID，使用默认医生信息');
+                currentDoctor = {
+                    id: 1,
+                    name: '李医生',
+                    title: '临床心理学专家',
+                    specialties: '焦虑、抑郁、压力管理',
+                    experience: '10年',
+                    rating: 4.9,
+                    price: 10
+                };
+                updateDoctorUI(currentDoctor);
+            }
+
+            // 获取该患者的所有会话ID
+            const allIds = await getAllConversationIds();
+            console.log('[loadConversation] 所有会话ID:', allIds);
+
+            // 加载所有会话的消息
+            let allMessages = [];
+            for (const cId of allIds) {
+                const response = await fetch(`/api/conversations/${cId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if (!response.ok) continue;
+                const result = await response.json();
+                if (result.success && result.messages) {
+                    allMessages = allMessages.concat(result.messages);
+                }
+            }
+
+            // 按时间排序
+            allMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+            console.log('[loadConversation] 合并后消息总数:', allMessages.length);
+
+            // 清空消息容器
+            clearMessageContainer();
+
+            // 显示会话消息
+            if (allMessages.length > 0) {
+                // 显示日期分隔线
+                let currentDate = null;
+                allMessages.forEach(message => {
+                    const messageDate = new Date(message.timestamp).toDateString();
+                    if (messageDate !== currentDate) {
+                        currentDate = messageDate;
+                        addDateSeparator(messageDate);
+                    }
+                    addMessageToUI(message);
+                });
+
+                // 更新最后消息ID
+                const lastMsg = allMessages[allMessages.length - 1];
+                lastMessageId = String(lastMsg.id);
+
+                // 滚动到底部
+                scrollToBottom();
+            } else {
+                showSystemMessage('这是一个新会话，开始您的咨询吧');
+            }
+        } catch (error) {
+            console.error('加载会话失败:', error);
+            showError('加载会话失败，请稍后再试');
+        }
+    }
+
+
+    async function loadDoctorInfo(doctorId) {
+        try {
+            const numericDoctorId = parseInt(doctorId, 10);
+            if (isNaN(numericDoctorId)) throw new Error('无效的医生ID');
+
+            const response = await fetch(`/api/doctors/${numericDoctorId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            if (!response.ok) {
+                console.error(`获取医生信息失败: ${response.status}`);
+                setDefaultDoctor();
+                return;
+            }
+
+            const result = await response.json();
+
+            // 处理不同的后端返回格式
+            let doctorData;
+            if (result.success && result.data) {
+                doctorData = result.data;
+            } else if (result.doctor) {
+                doctorData = result.doctor;
+            } else {
+                throw new Error('医生数据格式不正确');
+            }
+
+            // 确保必要的字段存在
+            currentDoctor = {
+                id: doctorData.id,
+                name: doctorData.name || '未知医生',
+                title: doctorData.title || '未知职称',
+                specialties: doctorData.department || '未知科室', // 使用department作为专长
+                experience: doctorData.experience || '未知',
+                rating: doctorData.score || 0,
+                price: doctorData.price || 0
+            };
+
+            updateDoctorUI(currentDoctor);
+        } catch (error) {
+            console.error('加载医生信息失败:', error);
+            setDefaultDoctor();
+        }
+    }
+
+    // 提取默认医生信息设置为单独函数，减少代码重复
+    function setDefaultDoctor() {
+        currentDoctor = {
+            id: 1,
+            name: '默认医生',
+            title: '心理咨询师',
+            specialties: '通用咨询',
+            experience: '5年',
+            rating: 4.5,
+            price: 800
+        };
+        updateDoctorUI(currentDoctor);
+    }
+
+    // 更新医生信息UI（适配新的数据结构）
+    function updateDoctorUI(doctor) {
+        // 安全更新DOM元素的辅助函数
+        function safeUpdateElement(id, value, defaultValue = '未设置') {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value || defaultValue;
+            }
+        }
+
+        // 更新医生信息面板
+        safeUpdateElement('consultantName', doctor.name);
+        safeUpdateElement('consultantTitle', doctor.title);
+        safeUpdateElement('consultantExpertise', '未设置'); // 没有expertise字段
+        safeUpdateElement('consultantExperience', `${doctor.experience}年经验`);
+        safeUpdateElement('consultantRating', doctor.score);
+        safeUpdateElement('consultantPrice', `¥${doctor.price}/次`);
+
+        // 更新医生头像
+        const consultantImage = document.getElementById('consultantImage');
+        if (consultantImage) {
+            consultantImage.src = `https://picsum.photos/80/80?random=${doctor.id || Math.random()}`;
+        }
+    }
+
+    // 清空消息容器
+    function clearMessageContainer() {
+        document.getElementById('messageContainer').innerHTML = '';
+    }
+
+    // 显示系统消息
+    function showSystemMessage(message) {
+        const messageContainer = document.getElementById('messageContainer');
+
+        const systemMessage = document.createElement('div');
+        systemMessage.className = 'flex justify-center';
+        systemMessage.innerHTML = `
+        <span class="text-xs bg-neutral-200 text-neutral-500 px-3 py-1 rounded-full">
+            ${message}
+        </span>
+    `;
+
+        messageContainer.appendChild(systemMessage);
+    }
+
+    // 添加日期分隔线
+    function addDateSeparator(dateString) {
+        const messageContainer = document.getElementById('messageContainer');
+
+        const dateObj = new Date(dateString);
+        const formattedDate = dateObj.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'long'
+        });
+
+        const dateSeparator = document.createElement('div');
+        dateSeparator.className = 'flex justify-center';
+        dateSeparator.innerHTML = `
+        <span class="text-xs bg-neutral-200 text-neutral-500 px-3 py-1 rounded-full">
+            ${formattedDate}
+        </span>
+    `;
+
+        messageContainer.appendChild(dateSeparator);
+    }
+
+    // 添加消息到UI
+    function addMessageToUI(message) {
+        const messageContainer = document.getElementById('messageContainer');
+        const isUserMessage = message.senderType === 'user';
+
+        // 格式化时间
+        const date = new Date(message.timestamp);
+        const timeStr = date.getHours().toString().padStart(2, '0') + ':' +
+            date.getMinutes().toString().padStart(2, '0');
+
+        // 创建消息元素
+        const messageElement = document.createElement('div');
+        messageElement.className = `${isUserMessage ? 'flex items-start justify-end' : 'flex items-start'} message-appear`;
+        // 设置消息ID，用于轮询时识别最后一条消息
+        if (message.id) {
+            messageElement.id = message.id;
+        }
+
+        // 设置消息内容
+        let avatarSrc = isUserMessage
+            ? document.getElementById('navUserAvatar').src
+            : document.getElementById('consultantImage').src;
+
+        messageElement.innerHTML = isUserMessage
+            ? `
+            <div class="max-w-[80%]">
+                <div class="bg-primary text-white rounded-lg rounded-tr-none p-3 text-sm">
+                    ${message.content}
+                </div>
+                <div class="flex justify-end">
+                    <span class="text-xs text-neutral-400 mr-2">${timeStr}</span>
+                </div>
+            </div>
+        `
+            : `
+            <img src="${avatarSrc}" alt="咨询师头像" class="w-8 h-8 rounded-full mr-2">
+            <div class="max-w-[80%]">
+                <div class="bg-neutral-100 rounded-lg rounded-tl-none p-3 text-sm">
+                    ${message.content}
+                </div>
+                <span class="text-xs text-neutral-400 ml-2">${timeStr}</span>
+            </div>
+        `;
+
+        // 添加到消息容器
+        messageContainer.appendChild(messageElement);
+    }
+
+    // 显示错误信息
+    function showError(message) {
+        const messageContainer = document.getElementById('messageContainer');
+        messageContainer.innerHTML = `
+        <div class="flex justify-center">
+            <div class="bg-red-100 text-red-700 px-4 py-2 rounded-lg text-sm">
+                ${message}
+            </div>
+        </div>
+    `;
+    }
+
+    // 更新用户界面
+    function updateUserUI(user) {
+        // 更新导航栏用户信息
+        document.getElementById('navUsername').textContent = user.username || '未设置';
+        document.getElementById('navUserAvatar').src = `https://picsum.photos/32/32?random=${user.userId || Math.random()}`;
+
+        // 更新个人资料卡片
+        document.getElementById('profileUsername').textContent = user.username || '未设置';
+        document.getElementById('profileName').textContent = user.username || '未设置';
+        document.getElementById('profileEmail').textContent = user.email || '未设置';
+        document.getElementById('profilePhone').textContent = formatPhoneNumber(user.phone) || '未设置';
+        document.getElementById('profileCreateTime').textContent = formatDate(user.createTime) || '未设置';
+
+        // 根据用户类型显示不同的标签
+        const userTypeMap = {
+            '1': '普通用户',
+            '2': '高级用户',
+            '3': '专家',
+            '4': '管理员'
+        };
+        document.getElementById('profileUserType').textContent = userTypeMap[user.userType] || '未知用户类型';
+
+        // 填充编辑表单（如果已打开）
+        if (!document.getElementById('editProfileModal').classList.contains('hidden')) {
+            fillEditForm(user);
+        }
+    }
+
+    // 填充编辑表单
+    function fillEditForm(user) {
+        document.getElementById('editUsername').value = user.username || '';
+        document.getElementById('editEmail').value = user.email || '';
+        document.getElementById('editPhone').value = user.phone || '';
+        document.getElementById('editSex').value = user.sex || '保密';
+        document.getElementById('editAge').value = user.age || '';
+        document.getElementById('editIdentity').value = user.identity || '';
+        document.getElementById('editAddress').value = user.address || '';
+        document.getElementById('editBio').value = user.bio || '';
+    }
+
+    // 更新用户信息
+    async function updateUserInfo(event) {
+        event.preventDefault();
+
+        try {
+            // 从localStorage中获取token
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('未登录，无法更新用户信息');
+                return;
+            }
+
+            // 收集表单数据
+            const formData = {
+                newUsername: document.getElementById('editUsername').value,
+                email: document.getElementById('editEmail').value,
+                phone: document.getElementById('editPhone').value,
+                sex: document.getElementById('editSex').value,
+                age: document.getElementById('editAge').value,
+                identity: document.getElementById('editIdentity').value,
+                address: document.getElementById('editAddress').value,
+                bio: document.getElementById('editBio').value
+            };
+
+            // 调用API更新用户信息
+            const response = await fetch('/api/update-user', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+
+            if (!response.ok) {
+                throw new Error(`更新用户信息失败: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (result.success) {
+                alert('用户信息更新成功');
+                closeEditProfile();
+                // 重新获取并更新用户信息
+                await initUserInfo();
+            } else {
+                alert(result.message || '更新用户信息失败');
+            }
+        } catch (error) {
+            console.error('更新用户信息发生错误:', error);
+            alert('更新用户信息时发生错误，请稍后再试');
+        }
+    }
+
+    // 显示编辑个人信息模态框
+    function showEditProfile() {
+        if (currentUser) {
+            fillEditForm(currentUser);
+        }
+
+        document.getElementById('editProfileModal').classList.remove('hidden');
+        setTimeout(() => {
+            document.getElementById('editModalContent').classList.remove('scale-95', 'opacity-0');
+            document.getElementById('editModalContent').classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭编辑个人信息模态框
+    function closeEditProfile() {
+        document.getElementById('editModalContent').classList.remove('scale-100', 'opacity-100');
+        document.getElementById('editModalContent').classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+            document.getElementById('editProfileModal').classList.add('hidden');
+        }, 300);
+    }
+
+    // ===== 下拉菜单交互 =====
+    function initDropdown() {
+        const trigger = document.getElementById('user-dropdown-trigger');
+        const dropdown = document.getElementById('user-dropdown');
+        if (trigger && dropdown) {
+            const showDropdown = () => {
+                dropdown.classList.remove('opacity-0', 'invisible', 'scale-95');
+                dropdown.classList.add('opacity-100', 'visible', 'scale-100');
+            };
+            const hideDropdown = () => {
+                dropdown.classList.remove('opacity-100', 'visible', 'scale-100');
+                dropdown.classList.add('opacity-0', 'invisible', 'scale-95');
+            };
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.contains('visible') ? hideDropdown() : showDropdown();
+            });
+            document.addEventListener('click', (e) => {
+                if (!trigger.contains(e.target) && !dropdown.contains(e.target)) {
+                    hideDropdown();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && dropdown.classList.contains('visible')) {
+                    hideDropdown();
+                }
+            });
+        }
+        const logoutLink = document.getElementById('logout-link');
+        if (logoutLink) {
+            logoutLink.addEventListener('click', () => {
+                if (confirm('确定要退出登录吗？')) {
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('user');
+                    window.location.href = 'login.html';
+                }
+            });
+        }
+    }
+
+    // 初始化其他UI事件
+
+    function initUIEvents() {
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function () {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('shadow-sm');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('shadow-sm');
+            }
+        });
+
+        // 返回顶部按钮
+        const backToTopBtn = document.getElementById('backToTopBtn');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('translate-y-20', 'opacity-0');
+                backToTopBtn.classList.add('translate-y-0', 'opacity-100');
+            } else {
+                backToTopBtn.classList.add('translate-y-20', 'opacity-0');
+                backToTopBtn.classList.remove('translate-y-0', 'opacity-100');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 发送消息功能
+        document.getElementById('sendButton').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+
+    // ========== WebSocket 实时消息（替代轮询） ==========
+    let socket = null;
+    let pollingInterval = null;
+    let lastMessageId = null;
+    let lastMessageCount = 0;
+    
+    function initWebSocket() {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        
+        // 关闭旧连接
+        if (socket) {
+            socket.close();
+            socket = null;
+        }
+        
+        try {
+            // 使用 Socket.IO 客户端连接
+            const serverUrl = window.location.origin;
+            socket = io(serverUrl, {
+                auth: { token: token },
+                transports: ['websocket', 'polling'],
+                reconnection: true,
+                reconnectionAttempts: 10,
+                reconnectionDelay: 1000
+            });
+            
+            socket.on('connect', () => {
+                console.log('[WebSocket] 已连接, socketId:', socket.id);
+                // 加入用户房间
+                socket.emit('join');
+            });
+            
+            socket.on('new_message', (data) => {
+                console.log('[WebSocket] 收到新消息:', data);
+                if (data && data.message) {
+                    const msg = data.message;
+                    // 只处理医生发送的消息
+                    if (msg.senderType === 'doctor') {
+                        const existingMsg = document.getElementById(String(msg.id));
+                        if (!existingMsg) {
+                            addMessageToUI(msg);
+                            scrollToBottom();
+                            // 播放提示音
+                            playNotificationSound();
+                        }
+                    }
+                }
+            });
+            
+            socket.on('appointment_reminder', (data) => {
+                console.log('[WebSocket] 收到预约提醒:', data);
+                if (data && data.title) {
+                    showNotification(data.title, data.message || '');
+                }
+            });
+            
+            socket.on('disconnect', (reason) => {
+                console.log('[WebSocket] 已断开:', reason);
+            });
+            
+            socket.on('connect_error', (error) => {
+                console.warn('[WebSocket] 连接失败:', error.message);
+                // 回退到轮询
+                startPolling();
+            });
+        } catch (error) {
+            console.warn('[WebSocket] 初始化失败:', error.message);
+            // 回退到轮询
+            startPolling();
+        }
+    }
+    
+    // 播放消息提示音
+    function playNotificationSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        } catch (e) {
+            // 静默处理
+        }
+    }
+    
+    // 显示浏览器通知
+    function showNotification(title, message) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body: message, icon: '/favicon.ico' });
+        } else if ('Notification' in window && Notification.permission !== 'denied') {
+            Notification.requestPermission();
+        }
+    }
+    
+    function startPolling() {
+        // 清除旧的轮询
+        stopPolling();
+        // 记录当前最后一条消息的ID和消息总数
+        const messageContainer = document.getElementById('messageContainer');
+        const lastMsgEl = messageContainer ? messageContainer.querySelector('.message-appear:last-child') : null;
+        if (lastMsgEl && lastMsgEl.id) {
+            lastMessageId = lastMsgEl.id;
+        }
+        // 记录当前消息数量（包括系统消息和日期分隔线）
+        lastMessageCount = messageContainer ? messageContainer.querySelectorAll('.message-appear').length : 0;
+        // 每3秒检查一次新消息
+        pollingInterval = setInterval(pollNewMessages, 3000);
+        console.log('[Polling] 开始轮询新消息，最后消息ID:', lastMessageId, '当前消息数:', lastMessageCount);
+    }
+    
+    function stopPolling() {
+        if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+    }
+    
+    async function pollNewMessages() {
+        if (!conversationId) return;
+        try {
+            // 获取该患者的所有会话ID（包括可能由医生端创建的新会话）
+            const allIds = await getAllConversationIds();
+            
+            // 轮询所有会话，查找医生回复
+            let allMessages = [];
+            for (const cId of allIds) {
+                const response = await fetch(`/api/conversations/${cId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if (!response.ok) continue;
+                const result = await response.json();
+                if (result.success && result.messages) {
+                    allMessages = allMessages.concat(result.messages);
+                }
+            }
+            
+            // 按时间排序
+            allMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            console.log('[Polling] 收到服务器响应, 所有会话消息总数:', allMessages.length, 'lastMessageId:', lastMessageId);
+            
+            if (allMessages.length > 0) {
+                // 找到最后一条已知消息在合并列表中的索引
+                let startIndex = 0;
+                if (lastMessageId) {
+                    const foundIndex = allMessages.findIndex(m => String(m.id) === String(lastMessageId));
+                    console.log('[Polling] 查找消息ID:', lastMessageId, '找到索引:', foundIndex, '所有消息IDs:', allMessages.map(m => m.id).join(','));
+                    if (foundIndex >= 0) {
+                        startIndex = foundIndex + 1;
+                    }
+                }
+                
+                // 如果有新消息
+                if (startIndex < allMessages.length) {
+                    const newMessages = allMessages.slice(startIndex);
+                    console.log('[Polling] 检测到新消息，新增:', newMessages.length, '条, startIndex:', startIndex, 'total:', allMessages.length);
+                    console.log('[Polling] 新消息详情:', newMessages.map(m => ({id: m.id, senderType: m.senderType, content: m.content.substring(0, 20)})));
+                    
+                    let hasNewDoctorMessage = false;
+                    newMessages.forEach(message => {
+                        // 只添加医生发送的消息（用户自己发的已经在 sendMessage 中添加了）
+                        if (message.senderType === 'doctor') {
+                            // 检查是否已经存在相同ID的消息，避免重复添加
+                            const existingMsg = document.getElementById(String(message.id));
+                            if (!existingMsg) {
+                                addMessageToUI(message);
+                                hasNewDoctorMessage = true;
+                            } else {
+                                console.log('[Polling] 跳过已存在的医生消息, id:', message.id);
+                            }
+                        } else {
+                            console.log('[Polling] 跳过非医生消息, senderType:', message.senderType, 'content:', message.content.substring(0, 20));
+                        }
+                    });
+                    
+                    if (hasNewDoctorMessage) {
+                        // 更新最后消息ID
+                        const lastMsg = allMessages[allMessages.length - 1];
+                        lastMessageId = String(lastMsg.id);
+                        // 滚动到底部
+                        scrollToBottom();
+                        console.log('[Polling] 已添加新消息到界面，最后消息ID:', lastMessageId);
+                    } else {
+                        console.log('[Polling] 没有医生消息需要添加');
+                    }
+                } else {
+                    console.log('[Polling] 没有新消息, startIndex:', startIndex, '>= messages.length:', allMessages.length);
+                }
+            }
+        } catch (error) {
+            // 静默处理轮询错误
+            console.debug('[Polling] 检查新消息失败:', error.message);
+        }
+    }
+
+
+    // 滚动到底部
+    function scrollToBottom() {
+        const messageContainer = document.getElementById('messageContainer');
+        messageContainer.scrollTop = messageContainer.scrollHeight;
+    }
+
+    // 工具函数：格式化手机号
+    function formatPhoneNumber(phone) {
+        if (!phone) return '';
+        return phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1****$3');
+    }
+
+    // 工具函数：格式化日期
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        try {
+            const date = new Date(dateStr);
+            // 检查日期是否有效
+            if (isNaN(date.getTime())) {
+                console.warn('无效的日期值:', dateStr);
+                return String(dateStr);
+            }
+            return date.toISOString().split('T')[0];
+        } catch (error) {
+            console.warn('日期格式化失败:', dateStr, error);
+            return String(dateStr);
+        }
+    }
+
+    // 辅助函数：生成随机评价数量
+    function getRandomReviewCount() {
+        return Math.floor(Math.random() * 100) + 50;
+    }
+</script>
+</body>
+</html>

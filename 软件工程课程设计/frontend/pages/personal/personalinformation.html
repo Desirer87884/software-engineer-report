@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理健康管理系统 - 个人资料</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#69B1FF',
+                        neutral: '#F2F3F5',
+                        dark: '#1D2129',
+                        light: '#FFFFFF',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .menu-active {
+                @apply bg-primary/10 border-l-4 border-primary text-primary rounded-r-lg;
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+
+            .slide-in {
+                animation: slideIn 0.3s ease-out;
+            }
+
+            .scale-hover {
+                @apply transition-transform duration-300 hover:scale-105;
+            }
+
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover;
+            }
+
+            .sidebar-expanded {
+                @apply w-64;
+            }
+
+            .sidebar-collapsed {
+                @apply w-16;
+            }
+
+            .menu-number {
+                @apply flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3 flex-shrink-0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-dark min-h-screen">
+<script src="personalinformation.js?v=2"></script>
+<!-- 主页面 -->
+<div id="main-page" class="min-h-screen">
+    <div class="flex flex-col h-screen">
+        <!-- 顶部导航栏 -->
+        <header class="bg-white shadow-sm z-10">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <button id="sidebar-toggle"
+                            class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+                        <i class="fa fa-bars text-gray-600"></i>
+                    </button>
+                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                        <i class="fa fa-heartbeat text-primary"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-dark hidden sm:block">心理健康管理系统</h1>
+                </div>
+
+                <div class="user-info flex items-center space-x-4">
+                    <div class="relative group">
+                        <button id="user-menu-button" class="flex items-center space-x-2 focus:outline-none">
+                            <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+                                <img
+                                        id="user-avatar"
+                                        src="https://picsum.photos/80/80?random=1"
+                                        alt="用户头像"
+                                        class="w-full h-full object-cover"
+                                >
+                            </div>
+                            <span id="current-user" class="font-medium text-dark hidden sm:inline"></span>
+                            <i class="fa fa-chevron-down text-gray-400 text-xs hidden sm:inline"></i>
+                        </button>
+
+                        <!-- 用户下拉菜单 -->
+                        <div id="user-dropdown"
+                             class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10 hidden fade-in">
+                            <a href="personalinformation.html"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa fa-user-circle mr-2"></i>个人资料
+                            </a>
+                            <a href="personalsetting.html"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa fa-cog mr-2"></i>设置
+                            </a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <button id="delete-account-btn"
+                                    class="block w-full text-left px-4 py-2 text-sm text-danger hover:bg-gray-100">
+                                <i class="fa fa-user-times mr-2"></i>注销账户
+                            </button>
+                            <a href="login.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa fa-sign-out mr-2"></i>退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- 侧边栏导航 -->
+            <aside id="sidebar" class="w-16 sm:w-64 bg-white shadow-sm flex flex-col transition-all duration-300 z-10">
+                <nav class="flex-1 overflow-y-auto py-4">
+                    <ul class="menu space-y-2 px-2">
+                        <li class="menu-item" data-page="main">
+                            <a href="main.html"
+                               class="flex items-center px-3 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number">1</span>
+                                <i class="fa fa-home text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">返回首页</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item menu-active" data-page="personalinformation">
+                            <a href="personalinformation.html"
+                               class="flex items-center px-3 py-3 text-gray-600 hover:bg-primary/5 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number">2</span>
+                                <i class="fa fa-user-circle text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">个人资料</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="personalsetting">
+                            <a href="personalsetting.html"
+                               class="flex items-center px-3 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number">3</span>
+                                <i class="fa fa-cog text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">系统设置</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="personmedicalrecord">
+                            <a href="javascript:void(0)" onclick="switchToMedicalRecords()"
+                               class="flex items-center px-3 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number">4</span>
+                                <i class="fa fa-notes-medical text-xl w-6 text-center"></i>
+                                <span class="ml-3 hidden sm:inline sidebar-text">我的病历</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+
+                <!-- 底部信息 -->
+                <div class="p-4 border-t border-gray-100 hidden sm:block">
+                    <div class="text-xs text-gray-500 text-center sidebar-text">
+                        <p>心理健康管理系统 v1.0</p>
+                        <p class="mt-1">© 2025 GZZ心理健康管理中心 版权所有</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 内容区 -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+                <!-- 个人资料页面 -->
+                <div id="user-profile" class="content-page fade-in slide-in">
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+                        <h2 class="text-2xl font-bold text-dark mb-2">个人资料</h2>
+                        <p class="text-gray-600">管理您的个人信息和账户设置</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 左侧个人信息卡片 -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white rounded-xl shadow-card p-6">
+                                <div class="flex flex-col items-center">
+                                    <!-- 头像容器（带上传功能） -->
+                                    <div class="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-primary/10">
+                                        <img
+                                                id="profile-avatar"
+                                                src="https://picsum.photos/200/200?random=1"
+                                                alt="用户头像"
+                                                class="w-full h-full object-cover"
+                                        >
+
+                                        <!-- 头像上传按钮 -->
+                                        <label for="avatar-upload"
+                                               class="absolute bottom-0 right-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center cursor-pointer">
+                                            <i class="fa fa-camera text-white"></i>
+                                            <input type="file" id="avatar-upload" class="hidden">
+                                        </label>
+                                    </div>
+                                    <h3 id="profile-name" class="text-xl font-bold text-dark"></h3>
+                                    <p id="profile-email" class="text-gray-500 text-sm"></p>
+                                    <div class="flex items-center mt-4">
+                                        <span id="profile-user-type-display"
+                                              class="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">普通用户</span>
+                                    </div>
+
+                                    <!-- 账户信息 -->
+                                    <div class="w-full mt-6 border-t border-gray-100 pt-4">
+                                        <h4 class="text-sm font-medium text-gray-700 mb-2">账户信息</h4>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs text-gray-500">用户ID</span>
+                                                <span id="profile-user-id" class="text-sm font-medium">10001</span>
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs text-gray-500">注册时间</span>
+                                                <span id="profile-create-time"
+                                                      class="text-sm font-medium">2025-01-15</span>
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs text-gray-500">最后登录</span>
+                                                <span id="profile-last-login"
+                                                      class="text-sm font-medium">2025-05-22</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <div class="mt-4 grid grid-cols-2 gap-3">
+                                <button id="edit-profile-btn"
+                                        class="bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition-colors shadow-sm hover:shadow flex items-center justify-center">
+                                    <i class="fa fa-edit mr-2"></i> 编辑资料
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 右侧详细信息卡片 -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+                                <h3 class="text-lg font-semibold text-dark mb-4 flex items-center">
+                                    <i class="fa fa-user-circle text-primary mr-2"></i> 基本信息
+                                </h3>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                                        <input type="text" id="profile-name-input"
+                                               class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                               readonly>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">性别</label>
+                                        <select id="profile-gender"
+                                                class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                                readonly>
+                                            <option value="male">男</option>
+                                            <option value="female">女</option>
+                                            <option value="other">其他</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">年龄</label>
+                                        <input
+                                                type="number"
+                                                id="profile-age"
+                                                min="1"
+                                                max="150"
+                                                class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                                placeholder="请输入年龄"
+                                                readonly
+                                        >
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">手机号码</label>
+                                        <input type="tel" id="profile-phone"
+                                               class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                               readonly>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">电子邮箱</label>
+                                        <input type="email" id="profile-email-input"
+                                               class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                               readonly>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">身份</label>
+                                        <input type="text" id="profile-identity"
+                                               class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                               readonly>
+                                    </div>
+
+                                    <div class="form-group md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">联系地址</label>
+                                        <input type="text" id="profile-address"
+                                               class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                               readonly>
+                                    </div>
+
+                                    <div class="form-group md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">个人简介</label>
+                                        <textarea id="profile-bio" rows="3"
+                                                  class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                                                  readonly></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <!-- 我的病历页面 -->
+                <div id="medical-records-section" class="content-page fade-in slide-in hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-dark mb-1">我的病历</h2>
+                            <p class="text-gray-600">查看和管理您的就诊病历记录</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <input type="text" id="mr-searchInput" placeholder="搜索医生名称、科室..."
+                                       class="pl-9 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm w-64">
+                                <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                            </div>
+                            <button onclick="loadMedicalRecords()"
+                                    class="px-3 py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20 transition-all duration-200 flex items-center">
+                                <i class="fa fa-rotate mr-1.5"></i>刷新
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-2xl shadow-card hover:shadow-hover p-6 transition-shadow duration-300 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">病历总数</p>
+                                    <h3 class="text-4xl font-bold text-dark mt-2" id="mr-totalRecords">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
+                                    <i class="fa fa-file-medical text-primary text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-card hover:shadow-hover p-6 transition-shadow duration-300 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">关联医生</p>
+                                    <h3 class="text-4xl font-bold text-dark mt-2" id="mr-totalDoctors">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-accent/10 rounded-full flex items-center justify-center">
+                                    <i class="fa fa-user-md text-accent text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-card hover:shadow-hover p-6 transition-shadow duration-300 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">已审阅</p>
+                                    <h3 class="text-4xl font-bold text-dark mt-2" id="mr-reviewedCount">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center">
+                                    <i class="fa fa-file-circle-check text-green-500 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-card hover:shadow-hover p-6 transition-shadow duration-300 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">最近更新</p>
+                                    <h3 class="text-4xl font-bold text-dark mt-2" id="mr-latestUpdate">--</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-yellow-50 rounded-full flex items-center justify-center">
+                                    <i class="fa fa-clock text-yellow-500 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 病历列表 -->
+                    <div class="bg-white rounded-xl shadow-card p-6">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead>
+                                <tr class="bg-gray-50 border-b border-gray-100">
+                                    <th class="py-3 px-4 text-sm font-medium text-gray-600 text-left">医生信息</th>
+                                    <th class="py-3 px-4 text-sm font-medium text-gray-600 text-left">科室/专长</th>
+                                    <th class="py-3 px-4 text-sm font-medium text-gray-600 text-center">状态</th>
+                                    <th class="py-3 px-4 text-sm font-medium text-gray-600 text-left">病历内容</th>
+                                    <th class="py-3 px-4 text-sm font-medium text-gray-600 text-left">就诊日期</th>
+                                    <th class="py-3 px-4 text-sm font-medium text-gray-600 text-center">操作</th>
+                                </tr>
+                                </thead>
+                                <tbody id="mr-recordsBody" class="divide-y divide-gray-100">
+                                <!-- 动态生成的记录 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="mt-6 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">
+                            显示 <span id="mr-pageRange">1-10</span> 条，共 <span id="mr-totalCount">0</span> 条
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <button id="mr-prevPage"
+                                    class="w-10 h-10 rounded-lg border border-gray-200 text-gray-400 hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                                <i class="fa fa-angle-left text-sm"></i>
+                            </button>
+                            <div id="mr-pageNumbers" class="flex"></div>
+                            <button id="mr-nextPage"
+                                    class="w-10 h-10 rounded-lg border border-gray-200 text-gray-400 hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                                <i class="fa fa-angle-right text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<!-- 删除病历确认模态框 -->
+<div id="mr-delete-modal"
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-sm transform transition-all">
+        <div class="text-center mb-4">
+            <div class="w-16 h-16 bg-danger/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-trash-can text-2xl text-danger"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-dark">确认删除</h3>
+            <p class="text-gray-500 mt-2">删除后无法恢复，确定要删除这条病历记录吗？</p>
+        </div>
+        <div class="flex justify-center space-x-3 mt-6">
+            <button onclick="closeMRDeleteModal()"
+                    class="px-6 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                取消
+            </button>
+            <button onclick="confirmMRDelete()" id="mr-confirm-delete-btn"
+                    class="px-6 py-2 bg-danger text-white rounded-lg hover:bg-danger/90 transition-colors shadow-sm flex items-center">
+                <i class="fa fa-trash-can mr-2"></i>
+                确认删除
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 注销账户确认模态框 -->
+
+<div id="delete-account-modal"
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md transform transition-all">
+        <div class="text-center mb-4">
+            <div class="w-16 h-16 bg-danger/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-exclamation-triangle text-2xl text-danger"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-dark">确认注销账户</h3>
+            <p class="text-gray-500 mt-2">此操作将永久删除您的账户，且无法恢复。请确认您的选择。</p>
+        </div>
+
+        <div class="space-y-3 mt-6">
+            <div class="form-group">
+                <label class="block text-sm font-medium text-gray-700 mb-1">请输入您的密码以确认</label>
+                <input
+                        type="password"
+                        id="delete-account-password"
+                        class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-danger/30 focus:border-danger outline-none"
+                        placeholder="请输入您的密码"
+                >
+            </div>
+
+            <div class="flex justify-center space-x-3 mt-6">
+                <button id="cancel-delete-btn"
+                        class="px-6 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    取消
+                </button>
+                <button
+                        id="confirm-delete-btn"
+                        class="px-6 py-2 bg-danger text-white rounded-lg hover:bg-danger/90 transition-colors shadow-sm"
+                >
+                    <i class="fa fa-trash mr-2"></i>确认注销
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理健康管理系统 - 系统设置</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#69B1FF',
+                        neutral: '#F2F3F5',
+                        dark: '#1D2129',
+                        light: '#FFFFFF',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-page {
+                @apply fade-in slide-in;
+            }
+
+            .menu-active {
+                @apply bg-primary/10 border-l-4 border-primary text-primary;
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+
+            .slide-in {
+                animation: slideIn 0.3s ease-out;
+            }
+
+            .scale-hover {
+                @apply transition-transform duration-300 hover:scale-105;
+            }
+
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover;
+            }
+
+            .sidebar-expanded {
+                @apply w-64;
+            }
+
+            .sidebar-collapsed {
+                @apply w-16;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-dark min-h-screen">
+<div id="main-page" class="min-h-screen">
+    <div class="flex flex-col h-screen">
+        <!-- 顶部导航栏 -->
+        <header class="bg-white shadow-sm z-10">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <button id="sidebar-toggle"
+                            class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+                        <i class="fa-solid fa-bars text-gray-600"></i> <!-- 修正图标 -->
+                    </button>
+                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-heartbeat text-primary"></i> <!-- 修正图标 -->
+                    </div>
+                    <h1 class="text-xl font-bold text-dark hidden sm:block">心理健康管理系统</h1>
+                </div>
+
+                <div class="user-info flex items-center space-x-4">
+                    <div class="relative group">
+                        <button id="user-menu-button" class="flex items-center space-x-2 focus:outline-none">
+                            <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+                                <img id="user-avatar" src="https://picsum.photos/200/200?random=1" alt="用户头像"
+                                     class="w-full h-full object-cover">
+                            </div>
+                            <span id="current-user" class="font-medium text-dark hidden sm:inline">加载中...</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs hidden sm:inline"></i>
+                            <!-- 修正图标 -->
+                        </button>
+
+                        <!-- 用户下拉菜单 -->
+                        <div id="user-dropdown"
+                             class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10 hidden fade-in">
+                            <div class="px-4 py-3 border-b border-gray-100">
+                                <p id="dropdown-username" class="font-medium text-dark">加载中...</p>
+                                <p id="dropdown-email" class="text-xs text-gray-500">加载中...</p>
+                            </div>
+                            <a href="personalinformation.html"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa-solid fa-circle-user mr-2"></i>个人资料 <!-- 修正图标 -->
+                            </a>
+                            <a href="personalsetting.html"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa-solid fa-cog mr-2"></i>设置 <!-- 修正图标 -->
+                            </a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="login.html" class="block px-4 py-2 text-sm text-danger hover:bg-gray-100">
+                                <i class="fa-solid fa-sign-out mr-2"></i>退出登录 <!-- 修正图标 -->
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- 侧边栏导航 -->
+            <aside id="sidebar" class="w-16 sm:w-64 bg-white shadow-sm flex flex-col transition-all duration-300 z-10">
+                <!-- 侧边栏用户信息 -->
+                <div class="p-4 border-b border-gray-100 hidden sm:block">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full overflow-hidden" id="sidebar-avatar-container">
+                            <img id="sidebar-avatar" src="https://picsum.photos/200/200?random=1" alt="用户头像"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1">
+                            <p id="sidebar-username" class="font-medium text-dark text-sm">加载中...</p>
+                            <p id="sidebar-email" class="text-xs text-gray-500">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="flex-1 overflow-y-auto py-4">
+                    <ul class="menu space-y-1">
+                        <li class="menu-item" data-page="main">
+                            <a href="main.html"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">1</span>
+                                <i class="fa-solid fa-house text-xl w-6 text-center"></i> <!-- 修正图标 -->
+                                <span class="ml-3 hidden sm:inline sidebar-text">返回首页</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item" data-page="personalinformation">
+                            <a href="personalinformation.html"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">2</span>
+                                <i class="fa-solid fa-circle-user text-xl w-6 text-center"></i> <!-- 修正图标 -->
+                                <span class="ml-3 hidden sm:inline sidebar-text">个人资料</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-item menu-active" data-page="personalsetting">
+                            <a href="personalsetting.html"
+                               class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-r-lg transition-all card-hover">
+                                <span class="menu-number flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm mr-3">3</span>
+                                <i class="fa-solid fa-cog text-xl w-6 text-center"></i> <!-- 修正图标 -->
+                                <span class="ml-3 hidden sm:inline sidebar-text">系统设置</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- 底部信息 -->
+                <div class="p-4 border-t border-gray-100 hidden sm:block">
+                    <div class="text-xs text-gray-500 text-center sidebar-text">
+                        <p>心理健康管理系统 v1.0</p>
+                        <p class="mt-1">© 2025 GZZ心理健康管理中心 版权所有</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 内容区 -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+                <div id="system-setting" class="content-page">
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+                        <h2 class="text-2xl font-bold text-dark mb-2">系统设置</h2>
+                        <p class="text-gray-600">管理系统偏好和账户安全设置</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 左侧快捷设置卡片 -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white rounded-xl shadow-card p-6">
+                                <h3 class="text-lg font-semibold text-dark mb-4">快速设置</h3>
+
+                                <!-- 语言切换 -->
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">界面语言</label>
+                                    <select id="language-select"
+                                            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-primary/30 focus:border-primary outline-none">
+                                        <option value="zh-CN">简体中文</option>
+                                        <option value="en-US">English</option>
+                                    </select>
+                                </div>
+
+                                <!-- 通知开关 -->
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">新消息通知</label>
+                                    <div class="flex items-center space-x-2">
+                                        <input type="checkbox" id="notifications"
+                                               class="form-checkbox h-4 w-4 text-primary" checked>
+                                        <label for="notifications" class="text-sm text-gray-600">开启通知提醒</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧详细设置 -->
+                        <div class="lg:col-span-2">
+                            <!-- 账户安全设置 -->
+                            <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+                                <h3 class="text-lg font-semibold text-dark mb-4 flex items-center">
+                                    <i class="fa-solid fa-lock text-primary mr-2"></i> 账户安全 <!-- 修正图标 -->
+                                </h3>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- 登录密码 -->
+                                    <div class="form-group md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">登录密码</label>
+                                        <button id="change-password-btn"
+                                                class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center">
+                                            <i class="fa-solid fa-key mr-2"></i> 修改登录密码 <!-- 修正图标 -->
+                                        </button>
+                                    </div>
+
+                                    <!-- 二次验证 -->
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">二次验证</label>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" id="two-factor"
+                                                   class="form-checkbox h-4 w-4 text-primary">
+                                            <label for="two-factor" class="text-sm text-gray-600">启用短信验证</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- 设备管理 -->
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">设备管理</label>
+                                        <button id="device-management-btn"
+                                                class="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                            <i class="fa-solid fa-laptop-house mr-2"></i> 查看登录设备 <!-- 修正图标 -->
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 隐私与权限 -->
+                            <div class="bg-white rounded-xl shadow-card p-6">
+                                <h3 class="text-lg font-semibold text-dark mb-4 flex items-center">
+                                    <i class="fa-solid fa-shield text-primary mr-2"></i> 隐私与权限 <!-- 修正图标 -->
+                                </h3>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- 数据共享 -->
+                                    <div class="form-group md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">数据共享设置</label>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" id="data-sharing"
+                                                   class="form-checkbox h-4 w-4 text-primary" checked>
+                                            <label for="data-sharing"
+                                                   class="text-sm text-gray-600">允许匿名数据统计</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- 咨询记录权限 -->
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">咨询记录可见性</label>
+                                        <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-primary/30 focus:border-primary outline-none">
+                                            <option value="private">仅自己可见</option>
+                                            <option value="doctors">仅咨询师可见</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 广告推送 -->
+                                    <div class="form-group">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">个性化推荐</label>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" id="personalized-ads"
+                                                   class="form-checkbox h-4 w-4 text-primary" checked>
+                                            <label for="personalized-ads"
+                                                   class="text-sm text-gray-600">接受相关服务推荐</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<!-- 修改密码模态框 -->
+<div id="password-modal"
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6 transform transition-all scale-hover">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-dark">修改登录密码</h3>
+            <button class="close-modal text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <form id="change-password-form">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">当前密码</label>
+                <input type="password" id="current-password"
+                       class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-primary/30 focus:border-primary outline-none"
+                       placeholder="请输入当前密码">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">新密码</label>
+                <input type="password" id="new-password"
+                       class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-primary/30 focus:border-primary outline-none"
+                       placeholder="请输入新密码">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">确认新密码</label>
+                <input type="password" id="confirm-password"
+                       class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-primary/30 focus:border-primary outline-none"
+                       placeholder="请再次输入新密码">
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button"
+                        class="close-modal px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                    取消
+                </button>
+                <button type="submit"
+                        class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">保存更改
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 设备管理模态框 -->
+<div id="device-modal"
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl p-6 transform transition-all scale-hover">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-dark">登录设备管理</h3>
+            <button class="close-device-modal text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div id="device-list" class="space-y-3">
+            <!-- 设备列表将通过JavaScript动态生成 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 侧边栏折叠/展开功能
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarTexts = document.querySelectorAll('.sidebar-text');
+        const sidebarFooter = sidebar.querySelector('.p-4.border-t');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('sidebar-expanded');
+            sidebar.classList.toggle('sidebar-collapsed');
+
+            // 显示/隐藏侧边栏文字
+            sidebarTexts.forEach(text => {
+                text.classList.toggle('hidden');
+            });
+
+            // 显示/隐藏底部信息
+            if (sidebarFooter) {
+                sidebarFooter.classList.toggle('hidden');
+            }
+        });
+
+        // 用户下拉菜单功能
+        const userMenuButton = document.getElementById('user-menu-button');
+        const userDropdown = document.getElementById('user-dropdown');
+
+        userMenuButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userDropdown.classList.toggle('hidden');
+        });
+
+        // 点击页面其他地方关闭下拉菜单
+        document.addEventListener('click', () => {
+            userDropdown.classList.add('hidden');
+        });
+
+        // 修改密码模态框
+        const changePasswordBtn = document.getElementById('change-password-btn');
+        const passwordModal = document.getElementById('password-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+
+        changePasswordBtn.addEventListener('click', () => {
+            passwordModal.classList.remove('hidden');
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                passwordModal.classList.add('hidden');
+            });
+        });
+
+        // 设备管理模态框
+        const deviceManagementBtn = document.getElementById('device-management-btn');
+        const deviceModal = document.getElementById('device-modal');
+        const closeDeviceModalBtns = document.querySelectorAll('.close-device-modal');
+
+        deviceManagementBtn.addEventListener('click', () => {
+            deviceModal.classList.remove('hidden');
+            fetchDevices();
+        });
+
+        closeDeviceModalBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                deviceModal.classList.add('hidden');
+            });
+        });
+
+        // 初始化用户信息
+        initUserInfo();
+
+        // 监听个人资料更新事件
+        document.addEventListener('userProfileUpdated', updateUserInfoUI);
+
+        // 语言切换
+        const languageSelect = document.getElementById('language-select');
+        languageSelect.addEventListener('change', (e) => {
+            const selectedLanguage = e.target.value;
+            localStorage.setItem('appLanguage', selectedLanguage);
+            // 这里可以添加语言切换的逻辑
+            alert(`已切换到${selectedLanguage === 'zh-CN' ? '简体中文' : 'English'}`);
+        });
+    });
+
+    // 从服务器获取用户信息
+    async function initUserInfo() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.error('未找到token，用户可能未登录');
+                return;
+            }
+
+            const response = await fetch('/api/user-info', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.user) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    updateUserInfoUI({detail: data.user});
+                } else {
+                    console.error('获取用户信息失败:', data.message);
+                }
+            } else {
+                console.error('获取用户信息失败，状态码:', response.status);
+            }
+        } catch (error) {
+            console.error('获取用户信息错误:', error);
+        }
+    }
+
+    // 更新用户信息UI
+    function updateUserInfoUI(event) {
+        const user = event.detail;
+
+        // 更新顶部导航栏用户信息
+        document.getElementById('current-user').textContent = user.username || '未设置';
+        document.getElementById('user-avatar').src = `https://picsum.photos/200/200?random=${user.userId || Math.random()}`;
+
+        // 更新侧边栏用户信息
+        document.getElementById('sidebar-username').textContent = user.username || '未设置';
+        document.getElementById('sidebar-email').textContent = user.email || '未设置';
+        document.getElementById('sidebar-avatar').src = `https://picsum.photos/200/200?random=${user.userId || Math.random()}`;
+
+        // 更新下拉菜单用户信息
+        document.getElementById('dropdown-username').textContent = user.username || '未设置';
+        document.getElementById('dropdown-email').textContent = user.email || '未设置';
+    }
+
+    // 修改密码表单提交
+    document.getElementById('change-password-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        const currentPassword = document.getElementById('current-password').value;
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        // 简单验证
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            alert('请填写完整信息');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            alert('两次输入的新密码不一致');
+            return;
+        }
+
+        try {
+            // 调用修改密码API
+            const response = await fetch('/api/change-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({
+                    currentPassword,
+                    newPassword
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                alert('密码修改成功，请使用新密码登录');
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            } else {
+                alert(data.message || '密码修改失败');
+            }
+        } catch (error) {
+            console.error('修改密码错误:', error);
+            alert('服务器错误，请稍后重试');
+        }
+    });
+
+    // 获取登录设备列表
+    async function fetchDevices() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.error('未找到token，用户可能未登录');
+                return;
+            }
+
+            const response = await fetch('/api/devices', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.devices && data.devices.length > 0) {
+                    renderDeviceList(data.devices);
+                } else {
+                    document.getElementById('device-list').innerHTML = '<p class="text-gray-500 text-center py-4">没有找到登录设备记录</p>';
+                }
+            } else {
+                console.error('获取设备列表失败，状态码:', response.status);
+                document.getElementById('device-list').innerHTML = '<p class="text-danger text-center py-4">获取设备列表失败</p>';
+            }
+        } catch (error) {
+            console.error('获取设备列表错误:', error);
+            document.getElementById('device-list').innerHTML = '<p class="text-danger text-center py-4">服务器错误，请稍后重试</p>';
+        }
+    }
+
+    // 渲染设备列表
+    function renderDeviceList(devices) {
+        const deviceListElement = document.getElementById('device-list');
+        deviceListElement.innerHTML = '';
+
+        devices.forEach(device => {
+            const deviceElement = document.createElement('div');
+            deviceElement.className = 'bg-white border border-gray-200 rounded-lg p-4 flex items-center';
+
+            // 设备图标
+            let deviceIcon = 'fa-desktop';
+            if (device.deviceType === 'mobile') {
+                deviceIcon = 'fa-mobile';
+            } else if (device.deviceType === 'tablet') {
+                deviceIcon = 'fa-tablet';
+            }
+
+            deviceElement.innerHTML = `
+          <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mr-4">
+            <i class="fa-solid ${deviceIcon} text-primary"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between">
+              <h4 class="font-medium text-dark">${device.deviceName || '未知设备'}</h4>
+              <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">当前设备</span>
+            </div>
+            <p class="text-xs text-gray-500">${device.ipAddress || '未知IP'} · ${device.lastLogin || '未知时间'}</p>
+          </div>
+          <button class="ml-4 text-gray-400 hover:text-danger transition-colors">
+            <i class="fa-solid fa-sign-out"></i>
+          </button>
+        `;
+
+            deviceListElement.appendChild(deviceElement);
+        });
+    }
+</script>
+</body>
+</html>
